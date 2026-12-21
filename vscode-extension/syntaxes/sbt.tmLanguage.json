@@ -32,6 +32,9 @@
       "include": "#namespaces"
     },
     {
+      "include": "#properties"
+    },
+    {
       "include": "#function-calls"
     },
     {
@@ -201,6 +204,18 @@
     "punctuation": {
       "name": "punctuation.sbt",
       "match": "[{}()\\[\\],.;:]"
+    },
+    "properties": {
+      "patterns": [
+        {
+          "name": "variable.language.property.sbt",
+          "match": "(?<=\\\\bmath\\\\.)pi\\\\b"
+        },
+        {
+          "name": "entity.name.function.member.sbt",
+          "match": "(?<=\\\\bconsole\\\\.)println\\\\b|(?<=\\\\bmath\\\\.)(sqrt|pow|floor|ceil|abs)\\\\b"
+        }
+      ]
     }
   }
 }
