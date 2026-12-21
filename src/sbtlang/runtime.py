@@ -109,10 +109,56 @@ class ReturnSignal(Exception):
 class Function:
     def __init__(self,params,body,closure,ret_type=None): self.params=params; self.body=body; self.closure=closure; self.ret_type=ret_type
 
+def create_langkit_namespace():
+    """Build JSON specifications for small programming languages."""
+    state = {"name": "NewLanguage", "extension": ".lang", "keywords": [],
+             "types": [], "operators": [], "rules": []}
+
+    def create(name, extension=".lang"):
+        if not isinstance(name, str) or not isinstance(extension, str):
+            raise SBTError("langkit.create expects strings")
+        state.update({"name": name, "extension": extension, "keywords": [],
+                      "types": [], "operators": [], "rules": []})
+        return name
+
+    def add_unique(key, value):
+        if not isinstance(value, str) or not value:
+            raise SBTError("Language elements must be non-empty strings")
+        if value not in state[key]:
+            state[key].append(value)
+        return value
+
+    def add_rule(name, pattern):
+        if not isinstance(name, str) or not isinstance(pattern, str):
+            raise SBTError("langkit.rule expects a name and regex pattern")
+        re.compile(pattern)
+        state["rules"].append({"name": name, "pattern": pattern})
+        return name
+
+    def build():
+        return json.dumps({"format": "SBT-LANGUAGE-SPEC", "name": state["name"],
+                           "extension": state["extension"], "keywords": state["keywords"],
+                           "types": state["types"], "operators": state["operators"],
+                           "rules": state["rules"]}, ensure_ascii=False, indent=2)
+
+    def save(filename):
+        target = Path(filename)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(build(), encoding="utf-8")
+        return str(target)
+
+    return {"create": create,
+            "keyword": lambda value: add_unique("keywords", value),
+            "type": lambda value: add_unique("types", value),
+            "operator": lambda value: add_unique("operators", value),
+            "rule": add_rule, "build": build, "save": save}
+
+
 class Interpreter:
     def __init__(self):
         self.global_env=Env()
         self.global_env.values.update({
+            "langkit": create_langkit_namespace(),
             "console": {"println": lambda *x: print(*x)},
             "print": lambda *x: print(*x),
             "math": {"sqrt":math.sqrt,"pow":pow,"floor":math.floor,"ceil":math.ceil,"abs":abs,"pi":math.pi},
@@ -199,7 +245,7 @@ def load_source(path, seen=None):
         m=re.match(r'^\s*--include\s+--["\']([^"\']+)!["\']\s*$',line)
         if m:
             lib=m.group(1)
-            if lib=="math": continue
+            if lib in ("math", "langkit"): continue
             candidates=[path.parent/"libs"/(lib+".ss"),Path.cwd()/"libs"/(lib+".ss")]
             found=next((p for p in candidates if p.exists()),None)
             if not found: raise SBTError(f"Library '{lib}' not found. Add libs/{lib}.ss")
