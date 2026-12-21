@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "string", "bool", "void"];
-const KEYWORDS = ["tolet", "fn", "if", "else", "while", "return", "break", "continue"];
+const KEYWORDS = ["let", "fn", "if", "else", "while", "return", "break", "continue"];
 const BUILTINS = [
   ["print", "Print values.", "print(${1:value})"],
   ["len", "Get the length of a value.", "len(${1:value})"],
@@ -146,8 +146,8 @@ function activate(context) {
           "fn ${1:name}(${2:param} ${3|int8,int16,int32,int64,float32,float64,string,bool|}) -> ${4:int32} {\n\t$0\n}");
         fn.range = replaceRange;
         results.push(fn);
-        const variable = makeItem("tolet", "Typed variable declaration", vscode.CompletionItemKind.Snippet,
-          "tolet ${1:name} ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:value}");
+        const variable = makeItem("let", "Typed variable declaration", vscode.CompletionItemKind.Snippet,
+          "let ${1:name}: ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:value}");
         variable.range = replaceRange;
         results.push(variable);
         return results;
@@ -166,7 +166,7 @@ function activate(context) {
       const declaredVariables = new Set();
       const declaredFunctions = new Set();
       const parameters = new Set();
-      const declarationRegex = /\btolet\s+([A-Za-z_]\w*)/g;
+      const declarationRegex = /\blet\s+([A-Za-z_]\w*)/g;
       const functionRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
       let match;
       while ((match = declarationRegex.exec(source))) declaredVariables.add(match[1]);
@@ -211,7 +211,7 @@ function activate(context) {
             let modifiers = 0;
             if (declaredFunctions.has(word) && /\bfn\s+$/.test(before)) { type = "function"; modifiers = 1; }
             else if (parameters.has(word) && /\bfn\b/.test(before) && /\b(?:int8|int16|int32|int64|float32|float64|string|bool)\b/.test(after)) { type = "parameter"; modifiers = 1; }
-            else if (declaredVariables.has(word) && /\btolet\s+$/.test(before)) { type = "variable"; modifiers = 1; }
+            else if (declaredVariables.has(word) && /\blet\s+$/.test(before)) { type = "variable"; modifiers = 1; }
             else if (/^(console|math)$/.test(word) && /^\s*\./.test(after)) { type = "namespace"; }
             else if (declaredFunctions.has(word) && /^\s*\(/.test(after)) { type = "function"; }
             else if (declaredVariables.has(word)) { type = "variable"; }
