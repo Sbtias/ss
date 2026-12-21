@@ -1,9 +1,9 @@
-# SBT Lang
+# SoftynScript
 
-SBT Lang is a small, brace-based programming language with its own interpreter and bytecode compiler.
+SoftynScript is a small, brace-based programming language with its own interpreter and bytecode compiler.
 
 ## Install (Windows)
-Download **SBT-Setup.exe** from the latest GitHub Actions artifact or Releases. The installer adds `sbt` to PATH.
+Download **SoftynScript-Setup.exe** from the latest GitHub Actions artifact or Releases. The installer adds `sbt` to PATH.
 
 ## Quick start
 ```ss
@@ -24,12 +24,12 @@ fn main() {
 main()
 ```
 
-Run source: `sbt run hello.ss`  
-Compile bytecode: `sbt compile hello.ss -o hello.sbc`  
-Run bytecode: `sbt exec hello.sbc`  
-Check syntax: `sbt check hello.ss`
-Create a project: `sbt new_program MyProgram`
-Create a library: `sbt new_program MyLibrary -libreria` (creates `libs/MyLibrary.ss`)
+Run source: `ss run hello.ss`  
+Compile bytecode: `ss compile hello.ss -o hello.sbc`  
+Run bytecode: `ss exec hello.sbc`  
+Check syntax: `ss check hello.ss`
+Create a project: `ss new_program MyProgram`
+Create a library: `ss new_program MyLibrary -libreria` (creates `libs/MyLibrary.ss`)
 
 ## Language basics
 - Typed-first declarations: `let int16 name = "Sebas"`.
@@ -49,7 +49,7 @@ Create a library: `sbt new_program MyLibrary -libreria` (creates `libs/MyLibrary
 
 ## Creating programs and libraries
 
-Run `sbt new_program MyProgram` to create `MyProgram/main.ss`. To create a reusable library, run `sbt new_program MyLibrary -libreria`; SBT creates `libs/MyLibrary.ss` with a starter `hello()` function. Include it in a source file with `--include --"MyLibrary!"`.
+Run `ss new_program MyProgram` to create `MyProgram/main.ss`. To create a reusable library, run `ss new_program MyLibrary -libreria`; SBT creates `libs/MyLibrary.ss` with a starter `hello()` function. Include it in a source file with `--include --"MyLibrary!"`.
 
 ## Libraries
 A source file can include another SBT file with:
@@ -62,17 +62,17 @@ The loader checks the built-in standard library and then the project's `libs/` f
 The compiler emits portable SBT bytecode (`.sbc`). The interpreter executes both source files and bytecode. This is a bytecode compiler, not a native machine-code compiler.
 
 ## VS Code
-The Windows installer includes the `.vsix` and automatically installs it in Visual Studio Code when a supported VS Code installation is detected. If VS Code is not detected, install `sbt-lang-1.8.0.vsix` manually through **Extensions → ... → Install from VSIX**.
+The Windows installer includes the `.vsix` and automatically installs it in Visual Studio Code when a supported VS Code installation is detected. If VS Code is not detected, install `softynscript-2.0.0.vsix` manually through **Extensions → ... → Install from VSIX**.
 
 ## Build from source
 Requires Python 3.11+:
 ```powershell
 py -m pip install -r requirements.txt
 py -m pip install -e .
-sbt run examples/hello.ss
+ss run examples/hello.ss
 ```
 
-The Windows workflow builds `sbt.exe`, packages the VS Code extension, and includes both in `SBT-Setup.exe`.
+The Windows workflow builds `ss.exe`, packages the VS Code extension, and includes both in `SoftynScript-Setup.exe`.
 
 
 ## Building a language with langkit
