@@ -223,6 +223,14 @@ def console_startswith(value, prefix):
     return value.startswith(prefix)
 
 
+class RuntimeEnumMember:
+    def __init__(self, enum_name, member):
+        self.enum_name=enum_name; self.member=member
+    def __str__(self):
+        return self.enum_name + "." + self.member
+    def __repr__(self):
+        return str(self)
+
 class RuntimeClass:
     def __init__(self, name, fields, methods, closure):
         self.name=name; self.fields=fields; self.methods=methods; self.closure=closure
@@ -326,7 +334,7 @@ class Interpreter:
             if typ: self.check_type(v,typ)
             env.values[s[1]]=v
         elif k=="fn": env.values[s[1]]=Function(s[2],s[4][1],env,s[3])
-        elif k=="enum": env.values[s[1]]={member:member for member in s[2]}
+        elif k=="enum": env.values[s[1]]={member:RuntimeEnumMember(s[1],member) for member in s[2]}
         elif k=="class":
             fields=[m for m in s[2] if m[0]=="let"]
             methods={m[1]:Function(m[2],m[4][1],env,m[3]) for m in s[2] if m[0]=="fn"}
@@ -354,6 +362,7 @@ class Interpreter:
         "double":lambda:isinstance(v,(int,float)) and not isinstance(v,bool)}
         if t not in ok:
             if isinstance(v,RuntimeInstance) and v.definition.name==t: return
+            if isinstance(v,RuntimeEnumMember) and v.enum_name==t: return
             raise SBTError(f"Unknown type: {t}")
         if not ok[t](): raise SBTError(f"Value {v!r} does not match type {t}")
     def run(self,tree):
