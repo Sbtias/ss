@@ -66,3 +66,19 @@ The Windows workflow builds `sbt.exe` and packages it into `SBT-Setup.exe`.
 ## Building a language with langkit
 
 SBT includes the `langkit` library for describing a new language. Add `--include --"langkit!"`, call `langkit.create(name, extension)`, then add keywords, types, operators and regex token rules with `langkit.keyword`, `langkit.type`, `langkit.operator` and `langkit.rule`. `langkit.tokenize(source)` tokenizes source text using the declared rules and returns JSON tokens. `langkit.build()` returns a JSON language specification and `langkit.save(path)` writes it to disk. The VS Code extension completes built-in and project libraries after `--include`, and suggests functions from included `.ss` libraries.
+
+## String prefix checks
+
+Use `console.startswith(text, prefix)` to check whether a string begins with a letter or a longer prefix. It returns a boolean, so it works directly in an `if` condition:
+
+```ss
+tolet command string = "start"
+
+if console.startswith(command, "s") {
+    console.println("The command starts with S")
+} else {
+    console.println("The command does not start with S")
+}
+```
+
+The prefix can contain more than one character, for example `console.startswith(command, "sta")`.
