@@ -99,6 +99,17 @@ class Parser:
         elif t[0]=="NAME": left=("var",t[1])
         elif t[0] in ("-","!"): left=("unary",t[0],self.expr(8))
         elif t[0]=="(": left=self.expr(); self.take(")")
+        elif t[0]=="{":
+            pairs=[]
+            if self.peek()[0]!="}":
+                while True:
+                    key=self.take()
+                    if key[0] not in ("STRING","NUMBER","NAME"): raise SBTError("Invalid dictionary key")
+                    self.take(":")
+                    pairs.append((key[1],self.expr()))
+                    if not self.match(","): break
+            self.take("}")
+            left=("dict",pairs)
         else: raise SBTError(f"Unexpected token {t[0]} ({t[1]})")
         while True:
             if self.peek()[0]=="(":
@@ -128,6 +139,44 @@ class Env:
         elif self.parent and self.parent.has(n): self.parent.set(n,v)
         else: self.values[n]=v
     def has(self,n): return n in self.values or bool(self.parent and self.parent.has(n))
+
+class SBTDictionary:
+    def __init__(self, initial=None): self.data=dict(initial or {})
+    def get(self,key,default=None): return self.data.get(key,default)
+    def set(self,key,value): self.data[key]=value; return value
+    def remove(self,key): return self.data.pop(key,None)
+    def has(self,key): return key in self.data
+    def keys(self): return list(self.data.keys())
+    def values(self): return list(self.data.values())
+    def size(self): return len(self.data)
+    def __repr__(self): return repr(self.data)
+
+def create_app_namespace():
+    def new():
+        try: import tkinter as tk
+        except Exception as exc: raise SBTError("Desktop apps require Tkinter: "+str(exc))
+        root=tk.Tk(); root.title("SoftynScript App"); root.geometry("800x600")
+        def title(value): root.title(str(value)); return value
+        def size(width,height): root.geometry(f"{int(width)}x{int(height)}")
+        def label(value): w=tk.Label(root,text=str(value)); w.pack(padx=10,pady=8); return w
+        def button(value,callback=None):
+            w=tk.Button(root,text=str(value),command=(lambda:callback()) if callable(callback) else None); w.pack(padx=10,pady=5); return w
+        return {"title":title,"size":size,"label":label,"button":button,"run":root.mainloop}
+    return {"new":new}
+
+def create_game_namespace():
+    def new():
+        try: import tkinter as tk
+        except Exception as exc: raise SBTError("Game windows require Tkinter: "+str(exc))
+        root=tk.Tk(); root.title("SoftynScript Game"); root.geometry("800x600")
+        canvas=tk.Canvas(root,width=800,height=600,bg="#202020",highlightthickness=0); canvas.pack(fill="both",expand=True)
+        def size(w,h): root.geometry(f"{int(w)}x{int(h)}"); canvas.config(width=int(w),height=int(h))
+        def background(color): canvas.config(bg=str(color))
+        def rect(x,y,w,h,color): return canvas.create_rectangle(x,y,x+w,y+h,fill=color,outline="")
+        def circle(x,y,r,color): return canvas.create_oval(x-r,y-r,x+r,y+r,fill=color,outline="")
+        def text_draw(x,y,value,color="white",size=20): return canvas.create_text(x,y,text=str(value),fill=color,font=("Arial",int(size)))
+        return {"size":size,"background":background,"rect":rect,"circle":circle,"text":text_draw,"run":root.mainloop}
+    return {"new":new}
 
 class ReturnSignal(Exception):
     def __init__(self,value): self.value=value
@@ -249,6 +298,8 @@ class Interpreter:
         self.global_env.values.update({
             "langkit": create_langkit_namespace(),
             "console": {
+                "to_app": create_app_namespace(),
+                "to_game": create_game_namespace(),
                 "println": lambda *x: print(*x),
                 "print": lambda *x: print(*x, end=""),
                 "input": console_input,
@@ -261,10 +312,15 @@ class Interpreter:
     def eval_expr(self,node,env):
         k=node[0]
         if k=="lit": return node[1]
+        if k=="dict": return SBTDictionary({key:self.eval_expr(value,env) for key,value in node[1]})
         if k=="var": return env.get(node[1])
         if k=="get":
             obj=self.eval_expr(node[1],env); key=node[2]
             if isinstance(obj,dict) and key in obj: return obj[key]
+            if isinstance(obj,SBTDictionary):
+                methods={"get":obj.get,"set":obj.set,"remove":obj.remove,"has":obj.has,"keys":obj.keys,"values":obj.values,"size":obj.size}
+                if key in methods: return methods[key]
+                if key in obj.data: return obj.data[key]
             if isinstance(obj,RuntimeInstance):
                 if key in obj.fields: return obj.fields[key]
                 if key in obj.definition.methods: return BoundMethod(obj,obj.definition.methods[key])
@@ -279,6 +335,7 @@ class Interpreter:
                 obj=self.eval_expr(target[1],env)
                 if isinstance(obj,RuntimeInstance): obj.fields[target[2]]=v; return v
                 if isinstance(obj,dict): obj[target[2]]=v; return v
+                if isinstance(obj,SBTDictionary): obj.data[target[2]]=v; return v
             raise SBTError("Assignment target must be a variable or object property")
         if k=="binary":
             op=node[1]; a=self.eval_expr(node[2],env)
@@ -359,7 +416,8 @@ class Interpreter:
         "int64":lambda:isinstance(v,int) and not isinstance(v,bool) and -(2**63)<=v<2**63,
         "float32":lambda:isinstance(v,(int,float)) and not isinstance(v,bool),
         "float64":lambda:isinstance(v,(int,float)) and not isinstance(v,bool),
-        "double":lambda:isinstance(v,(int,float)) and not isinstance(v,bool)}
+        "double":lambda:isinstance(v,(int,float)) and not isinstance(v,bool),
+        "dict":lambda:isinstance(v,SBTDictionary)}
         if t not in ok:
             if isinstance(v,RuntimeInstance) and v.definition.name==t: return
             if isinstance(v,RuntimeEnumMember) and v.enum_name==t: return
