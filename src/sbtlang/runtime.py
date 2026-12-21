@@ -47,7 +47,10 @@ class Parser:
             else:
                 n=first
                 if self.match(":"): typ=self.name()
-                elif self.peek()[0]=="NAME" and self.peek()[1] in TYPES: typ=self.take()[1]
+                elif self.peek()[0]=="NAME":
+                    second=self.take()[1]
+                    if second in TYPES: typ=second
+                    else: typ=first; n=second
             self.take("="); e=self.expr(); self.match(";"); return ("let",n,typ,e)
         if self.peek()==("NAME","fn"):
             self.take(); n=self.name(); self.take("("); params=[]
