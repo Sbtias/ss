@@ -1,0 +1,23 @@
+{
+  "name": "sbt-lang",
+  "displayName": "SBT Lang",
+  "description": "Syntax highlighting, snippets and language support for SBT Lang (.ss).",
+  "version": "1.0.0",
+  "publisher": "sbtias",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [{
+      "id": "sbt",
+      "aliases": ["SBT Lang", "sbt"],
+      "extensions": [".ss"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "sbt",
+      "scopeName": "source.sbt",
+      "path": "./syntaxes/sbt.tmLanguage.json"
+    }],
+    "snippets": [{ "language": "sbt", "path": "./snippets/sbt.json" }]
+  }
+}
