@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.sbc
+build/
+dist/
+*.spec
+.vscode/
