@@ -40,7 +40,6 @@
         "id": "softynscript",
         "aliases": [
           "SoftynScript",
-          "SoftynScript",
           "ss"
         ],
         "extensions": [
@@ -64,30 +63,30 @@
     ],
     "themes": [
       {
-        "label": "SBT Dark",
+        "label": "SoftynScript Dark",
         "uiTheme": "vs-dark",
         "path": "./themes/sbt-dark-color-theme.json"
       }
     ],
     "configuration": {
-      "title": "SBT Lang",
+      "title": "SoftynScript",
       "properties": {
         "softynscript.editor.insertSpaces": {
           "type": "boolean",
           "default": true,
-          "description": "Use spaces for indentation in SBT files."
+          "description": "Use spaces for indentation in SoftynScript files."
         },
         "softynscript.editor.tabSize": {
           "type": "number",
           "default": 4,
           "minimum": 1,
           "maximum": 8,
-          "description": "Indentation width for SBT files."
+          "description": "Indentation width for SoftynScript files."
         },
         "softynscript.completion.showBuiltins": {
           "type": "boolean",
           "default": true,
-          "description": "Show SBT built-in completions in the manual completion list."
+          "description": "Show SoftynScript built-in completions in the manual completion list."
         }
       }
     },
@@ -114,6 +113,6 @@
   },
   "main": "./extension.js",
   "activationEvents": [
-    "onLanguage:sbt"
+    "onLanguage:softynscript"
   ]
 }
