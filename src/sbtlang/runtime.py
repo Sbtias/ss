@@ -183,8 +183,6 @@ class Interpreter:
         if not ok[t](): raise SBTError(f"Value {v!r} does not match type {t}")
     def run(self,tree):
         self.exec_stmt(tree,self.global_env)
-        main=self.global_env.values.get("main")
-        if isinstance(main,Function): self.eval_expr(("call",("var","main"),[]),self.global_env)
 
 def load_source(path, seen=None):
     path=Path(path).resolve(); seen=seen or set()
