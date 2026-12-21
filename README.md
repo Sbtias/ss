@@ -1,0 +1,62 @@
+# SBT Lang
+
+SBT Lang is a small, brace-based programming language with its own interpreter and bytecode compiler.
+
+## Install (Windows)
+Download **SBT-Setup.exe** from the latest GitHub Actions artifact or Releases. The installer adds `sbt` to PATH.
+
+## Quick start
+```ss
+--include --"math!"
+
+tolet age int32 = 13
+tolet name string = "SBT"
+
+fn greet(who string) {
+    console.println("Hello, " + who)
+}
+
+fn main() {
+    greet(name)
+    console.println(math.sqrt(81))
+}
+
+main()
+```
+
+Run source: `sbt run hello.ss`  
+Compile bytecode: `sbt compile hello.ss -o hello.sbc`  
+Run bytecode: `sbt exec hello.sbc`  
+Check syntax: `sbt check hello.ss`
+
+## Language basics
+- Variables: `tolet count int32 = 10`
+- Types: `int8`, `int16`, `int32`, `int64`, `float32`, `float64`, `string`, `bool`
+- Functions: `fn add(a int32, b int32) -> int32 { return a + b }`
+- Conditions: `if condition { ... } else { ... }`
+- Loops: `while condition { ... }`
+- Output: `console.println(value)`
+- Comments: `// line` and `/* block */`
+
+## Libraries
+A source file can include another SBT file with:
+```ss
+--include --"math!"
+```
+The loader checks the built-in standard library and then the project's `libs/` folder. For example, `--include --"tools!"` loads `libs/tools.ss`. Included files are loaded once.
+
+## Compiler
+The compiler emits portable SBT bytecode (`.sbc`). The interpreter executes both source files and bytecode. This is a bytecode compiler, not a native machine-code compiler.
+
+## VS Code
+Install the extension in `vscode-extension/` using **Extensions → ... → Install from VSIX** after packaging it with `vsce package`.
+
+## Build from source
+Requires Python 3.11+:
+```powershell
+py -m pip install -r requirements.txt
+py -m pip install -e .
+sbt run examples/hello.ss
+```
+
+The Windows workflow builds `sbt.exe` and packages it into `SBT-Setup.exe`.
