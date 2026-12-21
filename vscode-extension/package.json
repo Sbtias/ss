@@ -1,8 +1,8 @@
 {
   "name": "sbt-lang",
   "displayName": "SBT Lang",
-  "description": "SBT Lang language support with rich syntax colors, contextual IntelliSense and snippets.",
-  "version": "1.4.0",
+  "description": "SBT Lang syntax highlighting, semantic colors and safe contextual IntelliSense.",
+  "version": "1.4.1",
   "publisher": "sbtias",
   "license": "MIT",
   "engines": {
@@ -88,9 +88,23 @@
         "sbt.completion.showBuiltins": {
           "type": "boolean",
           "default": true,
-          "description": "Show SBT built-in completions."
+          "description": "Show SBT built-in completions in the manual completion list."
         }
       }
+    },
+    "semanticTokenScopes": {
+      "function": [
+        "entity.name.function"
+      ],
+      "variable": [
+        "variable.other"
+      ],
+      "parameter": [
+        "variable.parameter"
+      ],
+      "namespace": [
+        "support.type"
+      ]
     }
   },
   "main": "./extension.js",
