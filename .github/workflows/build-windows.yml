@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
+    branches: [feature/sbt-language-v1]
     tags: ["v*"]
 jobs:
   build:
