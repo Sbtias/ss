@@ -157,7 +157,7 @@ function activate(context) {
         classSnippet.range = replaceRange;
         results.push(classSnippet);
         const enumSnippet = makeItem("enum", "Enum declaration", vscode.CompletionItemKind.Snippet,
-          "enum ${1:Name} {\\n\\t${2:First},\\n\\t${3:Second}\\n}");
+          "enum ${1:Name} {\n\t${2:First},\n\t${3:Second}\n}");
         enumSnippet.range = replaceRange;
         results.push(enumSnippet);
         return results;
