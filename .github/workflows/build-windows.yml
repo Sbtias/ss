@@ -22,28 +22,28 @@ jobs:
         run: |
           python -m pip install .
           python -m pip install pyinstaller
-          pyinstaller --onefile --name sbt --paths src --collect-submodules sbtlang --hidden-import sbtlang.runtime --hidden-import sbtlang.cli build_sbt.py
+          pyinstaller --onefile --name ss --paths src --collect-submodules sbtlang --hidden-import sbtlang.runtime --hidden-import sbtlang.cli build_sbt.py
       - name: Package VS Code extension
         working-directory: vscode-extension
         shell: pwsh
-        run: npx --yes @vscode/vsce package --out sbt-lang-1.8.0.vsix
+        run: npx --yes @vscode/vsce package --out softynscript-2.0.0.vsix
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Build installer
         shell: pwsh
-        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer/SBT.iss'
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer/SoftynScript.iss'
       - uses: actions/upload-artifact@v4
         with:
-          name: SBT-VSCode-Extension
-          path: vscode-extension/sbt-lang-1.8.0.vsix
+          name: SoftynScript-VSCode-Extension
+          path: vscode-extension/softynscript-2.0.0.vsix
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: SBT-Windows-Installer
-          path: installer/output/SBT-Setup.exe
+          name: SoftynScript-Windows-Installer
+          path: installer/output/SoftynScript-Setup.exe
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: SBT-CLI
-          path: dist/sbt.exe
+          name: SoftynScript-CLI
+          path: dist/ss.exe
           if-no-files-found: error
