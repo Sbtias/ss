@@ -1,0 +1,217 @@
+from __future__ import annotations
+import json, math, re, sys
+from pathlib import Path
+
+TOKEN = re.compile(r'\s+|//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:(?:\\.)|[^\'\\])*\'|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|->|==|!=|<=|>=|&&|\|\||[{}(),;.+*/%<>=!-]')
+TYPES = {"int8","int16","int32","int64","float32","float64","string","bool"}
+
+class SBTError(Exception): pass
+
+def lex(source):
+    out=[]
+    for m in TOKEN.finditer(source):
+        s=m.group()
+        if s.isspace() or s.startswith("//") or s.startswith("/*"): continue
+        if s[0] in "\""'" : out.append(("STRING", bytes(s[1:-1],"utf8").decode("unicode_escape")))
+        elif s[0].isdigit(): out.append(("NUMBER", float(s) if "." in s else int(s)))
+        elif s[0].isalpha() or s[0]=="_": out.append(("NAME",s))
+        else: out.append((s,s))
+    out.append(("EOF",None)); return out
+
+class Parser:
+    def __init__(self, source): self.t=lex(source); self.i=0
+    def peek(self): return self.t[self.i]
+    def take(self, kind=None):
+        t=self.peek()
+        if kind and t[0]!=kind: raise SBTError(f"Expected {kind}, got {t[0]} ({t[1]})")
+        self.i+=1; return t
+    def match(self,*k):
+        if self.peek()[0] in k: return self.take()
+        return None
+    def name(self): return self.take("NAME")[1]
+    def parse(self):
+        body=[]
+        while self.peek()[0]!="EOF": body.append(self.statement())
+        return ("program",body)
+    def block(self):
+        self.take("{"); b=[]
+        while self.peek()[0]!="}":
+            if self.peek()[0]=="EOF": raise SBTError("Unclosed block")
+            b.append(self.statement())
+        self.take("}"); return ("block",b)
+    def statement(self):
+        if self.peek()==("NAME","tolet"):
+            self.take(); n=self.name(); typ=None
+            if self.peek()[0]=="NAME" and self.peek()[1] in TYPES: typ=self.take()[1]
+            self.take("="); e=self.expr(); self.match(";"); return ("let",n,typ,e)
+        if self.peek()==("NAME","fn"):
+            self.take(); n=self.name(); self.take("("); params=[]
+            if self.peek()[0]!=")":
+                while True:
+                    p=self.name(); typ=None
+                    if self.peek()[0]=="NAME" and self.peek()[1] in TYPES: typ=self.take()[1]
+                    params.append((p,typ))
+                    if not self.match(","): break
+            self.take(")"); ret=None
+            if self.match("->"): ret=self.name()
+            return ("fn",n,params,ret,self.block())
+        if self.peek()==("NAME","if"):
+            self.take(); cond=self.expr(); yes=self.block(); no=None
+            if self.peek()==("NAME","else"): self.take(); no=self.block()
+            return ("if",cond,yes,no)
+        if self.peek()==("NAME","while"):
+            self.take(); cond=self.expr(); return ("while",cond,self.block())
+        if self.peek()==("NAME","return"):
+            self.take(); e=None if self.peek()[0] in (";","}") else self.expr(); self.match(";"); return ("return",e)
+        if self.peek()[0]=="{": return self.block()
+        e=self.expr(); self.match(";"); return ("expr",e)
+    PRE={ "=":1,"||":2,"&&":3,"==":4,"!=":4,"<":5,">":5,"<=":5,">=":5,"+":6,"-":6,"*":7,"/":7,"%":7}
+    def expr(self,minp=0):
+        t=self.take()
+        if t[0]=="NUMBER" or t[0]=="STRING": left=("lit",t[1])
+        elif t[0]=="NAME" and t[1] in ("true","false"): left=("lit",t[1]=="true")
+        elif t[0]=="NAME": left=("var",t[1])
+        elif t[0] in ("-","!"): left=("unary",t[0],self.expr(8))
+        elif t[0]=="(": left=self.expr(); self.take(")")
+        else: raise SBTError(f"Unexpected token {t[0]} ({t[1]})")
+        while True:
+            if self.peek()[0]=="(":
+                self.take(); args=[]
+                if self.peek()[0]!=")":
+                    while True:
+                        args.append(self.expr())
+                        if not self.match(","): break
+                self.take(")"); left=("call",left,args); continue
+            if self.peek()[0]==".":
+                self.take(); left=("get",left,self.name()); continue
+            op=self.peek()[0]; p=self.PRE.get(op,-1)
+            if p<minp: break
+            self.take()
+            right=self.expr(p if op=="=" else p+1)
+            left=("assign",left,right) if op=="=" else ("binary",op,left,right)
+        return left
+
+class Env:
+    def __init__(self,parent=None): self.parent=parent; self.values={}
+    def get(self,n):
+        if n in self.values: return self.values[n]
+        if self.parent: return self.parent.get(n)
+        raise SBTError(f"Undefined name: {n}")
+    def set(self,n,v):
+        if n in self.values: self.values[n]=v
+        elif self.parent and self.parent.has(n): self.parent.set(n,v)
+        else: self.values[n]=v
+    def has(self,n): return n in self.values or bool(self.parent and self.parent.has(n))
+
+class ReturnSignal(Exception):
+    def __init__(self,value): self.value=value
+
+class Function:
+    def __init__(self,params,body,closure): self.params=params; self.body=body; self.closure=closure
+
+class Interpreter:
+    def __init__(self):
+        self.global_env=Env()
+        self.global_env.values.update({
+            "console": {"println": lambda *x: print(*x)},
+            "print": lambda *x: print(*x),
+            "math": {"sqrt":math.sqrt,"pow":pow,"floor":math.floor,"ceil":math.ceil,"abs":abs,"pi":math.pi},
+            "len":len,"str":str,"int":int,"float":float
+        })
+    def eval_expr(self,node,env):
+        k=node[0]
+        if k=="lit": return node[1]
+        if k=="var": return env.get(node[1])
+        if k=="get":
+            obj=self.eval_expr(node[1],env); key=node[2]
+            if isinstance(obj,dict) and key in obj: return obj[key]
+            raise SBTError(f"Unknown property: {key}")
+        if k=="unary":
+            v=self.eval_expr(node[2],env); return -v if node[1]=="-" else not v
+        if k=="assign":
+            target=node[1]
+            if target[0]!="var": raise SBTError("Assignment target must be a variable")
+            v=self.eval_expr(node[2],env); env.set(target[1],v); return v
+        if k=="binary":
+            op=node[1]; a=self.eval_expr(node[2],env)
+            if op=="&&": return bool(a) and bool(self.eval_expr(node[3],env))
+            if op=="||": return bool(a) or bool(self.eval_expr(node[3],env))
+            b=self.eval_expr(node[3],env)
+            return {"+":lambda:a+b,"-":lambda:a-b,"*":lambda:a*b,"/":lambda:a/b,"%":lambda:a%b,
+             "==":lambda:a==b,"!=":lambda:a!=b,"<":lambda:a<b,">":lambda:a>b,"<=":lambda:a<=b,">=":lambda:a>=b}[op]()
+        if k=="call":
+            fn=self.eval_expr(node[1],env); args=[self.eval_expr(x,env) for x in node[2]]
+            if isinstance(fn,Function):
+                if len(args)!=len(fn.params): raise SBTError("Wrong number of function arguments")
+                local=Env(fn.closure)
+                for (name,_),value in zip(fn.params,args): local.values[name]=value
+                try: self.exec_block(fn.body,local)
+                except ReturnSignal as r: return r.value
+                return None
+            if callable(fn): return fn(*args)
+            raise SBTError("Value is not callable")
+        raise SBTError(f"Invalid expression node: {k}")
+    def exec_stmt(self,s,env):
+        k=s[0]
+        if k=="program" or k=="block": self.exec_block(s[1],env)
+        elif k=="let":
+            v=self.eval_expr(s[3],env); typ=s[2]
+            if typ: self.check_type(v,typ)
+            env.values[s[1]]=v
+        elif k=="fn": env.values[s[1]]=Function(s[2],s[4][1],env)
+        elif k=="expr": self.eval_expr(s[1],env)
+        elif k=="if":
+            if self.eval_expr(s[1],env): self.exec_block(s[2][1],Env(env))
+            elif s[3]: self.exec_block(s[3][1],Env(env))
+        elif k=="while":
+            count=0
+            while self.eval_expr(s[1],env):
+                self.exec_block(s[2][1],Env(env)); count+=1
+                if count>1000000: raise SBTError("Loop limit reached")
+        elif k=="return": raise ReturnSignal(self.eval_expr(s[1],env) if s[1] else None)
+    def exec_block(self,body,env):
+        for s in body: self.exec_stmt(s,env)
+    def check_type(self,v,t):
+        ok={"string":lambda:isinstance(v,str),"bool":lambda:isinstance(v,bool),
+        "int8":lambda:isinstance(v,int) and not isinstance(v,bool) and -128<=v<=127,
+        "int16":lambda:isinstance(v,int) and not isinstance(v,bool) and -32768<=v<=32767,
+        "int32":lambda:isinstance(v,int) and not isinstance(v,bool) and -(2**31)<=v<2**31,
+        "int64":lambda:isinstance(v,int) and not isinstance(v,bool) and -(2**63)<=v<2**63,
+        "float32":lambda:isinstance(v,(int,float)) and not isinstance(v,bool),
+        "float64":lambda:isinstance(v,(int,float)) and not isinstance(v,bool)}
+        if t not in ok: raise SBTError(f"Unknown type: {t}")
+        if not ok[t](): raise SBTError(f"Value {v!r} does not match type {t}")
+    def run(self,tree):
+        self.exec_stmt(tree,self.global_env)
+        main=self.global_env.values.get("main")
+        if isinstance(main,Function): self.eval_expr(("call",("var","main"),[]),self.global_env)
+
+def load_source(path, seen=None):
+    path=Path(path).resolve(); seen=seen or set()
+    if path in seen: return ""
+    seen.add(path)
+    if not path.exists(): raise SBTError(f"File not found: {path}")
+    src=path.read_text(encoding="utf-8"); pieces=[]
+    for line in src.splitlines():
+        m=re.match(r'^\s*--include\s+--["\']([^"\']+)!["\']\s*$',line)
+        if m:
+            lib=m.group(1)
+            if lib=="math": continue
+            candidates=[path.parent/"libs"/(lib+".ss"),Path.cwd()/"libs"/(lib+".ss")]
+            found=next((p for p in candidates if p.exists()),None)
+            if not found: raise SBTError(f"Library '{lib}' not found. Add libs/{lib}.ss")
+            pieces.append(load_source(found,seen))
+        else: pieces.append(line)
+    return "\n".join(pieces)
+
+def compile_source(source):
+    tree=Parser(source).parse()
+    return {"format":"SBTBC","version":1,"program":tree}
+
+def run_source(path):
+    source=load_source(path); tree=Parser(source).parse(); Interpreter().run(tree)
+
+def run_bytecode(path):
+    data=json.loads(Path(path).read_text(encoding="utf-8"))
+    if data.get("format")!="SBTBC" or data.get("version")!=1: raise SBTError("Unsupported bytecode format")
+    Interpreter().run(data["program"])
