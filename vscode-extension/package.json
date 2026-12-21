@@ -29,8 +29,7 @@
     "language-configuration.json",
     "syntaxes/**",
     "snippets/**",
-    "README.md",
-    "LICENSE"
+    "README.md"
   ],
   "contributes": {
     "languages": [
