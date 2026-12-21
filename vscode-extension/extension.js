@@ -2,7 +2,7 @@ const vscode = require("vscode");
 const fs = require("fs");
 const path = require("path");
 
-const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "double", "string", "bool", "void"];
+const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "double", "string", "bool", "dict", "void"];
 const KEYWORDS = ["let", "fn", "if", "else", "while", "return", "break", "continue", "class", "enum", "true", "false"];
 const BUILTINS = [
   ["print", "Print a value.", "print(\${1:value})"],
@@ -13,10 +13,18 @@ const BUILTINS = [
 ];
 const MEMBERS = {
   console: [
+    ["to_app", "Desktop application API.", "to_app"],
+    ["to_game", "2D game window API.", "to_game"],
     ["println", "Print values followed by a newline.", "println(\${1:value})"],
     ["print", "Print without adding a newline.", "print(\${1:value})"],
     ["input", "Read a line of text. Returns a string.", "input(\${1:prompt})"],
     ["startswith", "Check whether a string begins with a prefix.", "startswith(\${1:text}, \${2:prefix})"]
+  ],
+  to_app: [
+    ["new", "Create a desktop application window.", "new()"]
+  ],
+  to_game: [
+    ["new", "Create a 2D game window.", "new()"]
   ],
   math: [
     ["sqrt", "Square root.", "sqrt(\${1:number})"], ["pow", "Raise a number to a power.", "pow(\${1:base}, \${2:exponent})"],
