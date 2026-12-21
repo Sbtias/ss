@@ -2,7 +2,7 @@ from __future__ import annotations
 import ast, json, math, re, sys
 from pathlib import Path
 
-TOKEN = re.compile(r'\s+|//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:(?:\\.)|[^\'\\])*\'|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|->|==|!=|<=|>=|&&|\|\||[{}(),;.+*/%<>=!-]')
+TOKEN = re.compile(r'\s+|//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:(?:\\.)|[^\'\\])*\'|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|->|==|!=|<=|>=|&&|\|\||[{}(),;.+*/%<>=!:-]')
 TYPES = {"int8","int16","int32","int64","float32","float64","string","bool"}
 
 class SBTError(Exception): pass
