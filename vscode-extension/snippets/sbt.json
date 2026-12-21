@@ -16,7 +16,7 @@
   "Typed variable": {
     "prefix": [
       "let",
-      "let"
+      "var"
     ],
     "description": "Declare a typed variable",
     "body": "let ${1:name}: ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:0}"
