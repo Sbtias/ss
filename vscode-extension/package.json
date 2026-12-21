@@ -1,8 +1,8 @@
 {
   "name": "sbt-lang",
   "displayName": "SBT Lang",
-  "description": "Complete language support for SBT Lang: syntax highlighting, SBT Dark theme, snippets and editor ergonomics.",
-  "version": "1.3.0",
+  "description": "SBT Lang language support with rich syntax colors, contextual IntelliSense and snippets.",
+  "version": "1.4.0",
   "publisher": "sbtias",
   "license": "MIT",
   "engines": {
@@ -28,6 +28,7 @@
   },
   "homepage": "https://github.com/Sbtias/ss#readme",
   "files": [
+    "extension.js",
     "language-configuration.json",
     "syntaxes/**",
     "snippets/**",
@@ -83,8 +84,17 @@
           "minimum": 1,
           "maximum": 8,
           "description": "Indentation width for SBT files."
+        },
+        "sbt.completion.showBuiltins": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show SBT built-in completions."
         }
       }
     }
-  }
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:sbt"
+  ]
 }
