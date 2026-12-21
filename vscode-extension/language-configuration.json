@@ -95,6 +95,14 @@
       "action": {
         "indent": "indent"
       }
+    },
+    {
+      "beforeText": "^\\s*/\\*.*$",
+      "afterText": "^\\s*\\*/$",
+      "action": {
+        "indent": "indent",
+        "appendText": " * "
+      }
     }
   ]
 }
