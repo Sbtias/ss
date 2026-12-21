@@ -54,7 +54,7 @@ function activate(context) {
 
         // Dot-triggered suggestions are only offered for known namespaces.
         if (completionContext.triggerKind === vscode.CompletionTriggerKind.TriggerCharacter) {
-          const isInclude = /--include\\s+--["'][^"']*$/.test(before);
+          const isInclude = before.includes("--include") && /--["'][^"']*$/.test(before);
           if (!memberMatch && !isInclude) return [];
         }
 
