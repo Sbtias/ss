@@ -30,6 +30,11 @@ Run bytecode: `sbt exec hello.sbc`
 Check syntax: `sbt check hello.ss`
 
 ## Language basics
+- Typed-first declarations: `let int16 name = "Sebas"`.
+- Numeric types: `int8`, `int16`, `int32`, `int64`, `float32`, `float64`, and `double` (`double` is an alias for a 64-bit floating-point value).
+- Enums: `enum Direction { North, South, East, West }`, accessed with `Direction.North`.
+- Classes: define fields and methods with `class Player { let string name = "Player" fn damage(int32 amount) { this.health = this.health - amount } }`; instantiate with `let Player player = Player()` and access members with `player.name` or `player.damage(10)`.
+- Both typed-first declarations (`let int16 age = 13`) and the older `let age: int16 = 13` form are accepted.
 - Variables: `let count: int32 = 10` (also accepts `let count int32 = 10`)
 - Types: `int8`, `int16`, `int32`, `int64`, `float32`, `float64`, `string`, `bool`
 - Functions: `fn add(a int32, b int32) -> int32 { return a + b }`
