@@ -26,43 +26,37 @@ Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; Value
 Filename: "{cmd}"; Parameters: "/C ""{code:GetVSCodeCode}"" --install-extension ""{app}\sbt-lang-1.8.0.vsix"" --force"; Flags: runhidden waituntilterminated; StatusMsg: "Installing the SBT Lang extension in Visual Studio Code..."; Check: VSCodeCodeExists
 
 [Code]
-var
-  VSCodeCodePath: String;
-
-function VSCodeCodeExists: Boolean;
+function GetVSCodeCode(Param: String): String;
 var
   Candidate: String;
 begin
+  Result := '';
+
   Candidate := ExpandConstant('{localappdata}\Programs\Microsoft VS Code\bin\code.cmd');
   if FileExists(Candidate) then
   begin
-    VSCodeCodePath := Candidate;
-    Result := True;
+    Result := Candidate;
     Exit;
   end;
 
   Candidate := ExpandConstant('{pf}\Microsoft VS Code\bin\code.cmd');
   if FileExists(Candidate) then
   begin
-    VSCodeCodePath := Candidate;
-    Result := True;
+    Result := Candidate;
     Exit;
   end;
 
   Candidate := ExpandConstant('{pf32}\Microsoft VS Code\bin\code.cmd');
   if FileExists(Candidate) then
   begin
-    VSCodeCodePath := Candidate;
-    Result := True;
+    Result := Candidate;
     Exit;
   end;
-
-  Result := False;
 end;
 
-function GetVSCodeCode(Param: String): String;
+function VSCodeCodeExists: Boolean;
 begin
-  Result := VSCodeCodePath;
+  Result := GetVSCodeCode('') <> '';
 end;
 
 function InitializeSetup(): Boolean;
