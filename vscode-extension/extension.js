@@ -22,6 +22,15 @@ const MEMBERS = {
     ["ceil", "Round up.", "ceil(${1:number})"],
     ["abs", "Absolute value.", "abs(${1:number})"],
     ["pi", "The mathematical constant π.", "pi"]
+  ],
+  langkit: [
+    ["create", "Start a new language specification.", "create(${1:name}, ${2:.lang})"],
+    ["keyword", "Add a language keyword.", "keyword(${1:keyword})"],
+    ["type", "Add a language type.", "type(${1:typeName})"],
+    ["operator", "Add a language operator.", "operator(${1:operator})"],
+    ["rule", "Add a named regular-expression token rule.", "rule(${1:name}, ${2:pattern})"],
+    ["build", "Return the language specification as JSON.", "build()"],
+    ["save", "Save the language specification to a JSON file.", "save(${1:path})"]
   ]
 };
 
