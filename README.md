@@ -28,6 +28,8 @@ Run source: `sbt run hello.ss`
 Compile bytecode: `sbt compile hello.ss -o hello.sbc`  
 Run bytecode: `sbt exec hello.sbc`  
 Check syntax: `sbt check hello.ss`
+Create a project: `sbt new_program MyProgram`
+Create a library: `sbt new_program MyLibrary -libreria` (creates `libs/MyLibrary.ss`)
 
 ## Language basics
 - Typed-first declarations: `let int16 name = "Sebas"`.
@@ -44,6 +46,10 @@ Check syntax: `sbt check hello.ss`
 - Input: `console.input("Prompt: ")` reads a line and returns a string. Typed numeric variables convert valid numeric input automatically, for example `let age: int16 = console.input("Age: ")`. Invalid numeric input produces an SBT error.
 - Prefix check: `console.startswith(text, prefix)` returns `true` if `text` begins with `prefix`, otherwise `false`.
 - Comments: `// line` and `/* block */`
+
+## Creating programs and libraries
+
+Run `sbt new_program MyProgram` to create `MyProgram/main.ss`. To create a reusable library, run `sbt new_program MyLibrary -libreria`; SBT creates `libs/MyLibrary.ss` with a starter `hello()` function. Include it in a source file with `--include --"MyLibrary!"`.
 
 ## Libraries
 A source file can include another SBT file with:
