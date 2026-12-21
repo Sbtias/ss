@@ -225,7 +225,7 @@ function activate(context) {
     }
   };
   context.subscriptions.push(completionProvider);
-  context.subscriptions.push(vscode.languages.registerDocumentSemanticTokensProvider({language:"sbt",scheme:"file"},semanticProvider,legend));
+  context.subscriptions.push(vscode.languages.registerDocumentSemanticTokensProvider({language:"softynscript",scheme:"file"},semanticProvider,legend));
 }
 function deactivate() {}
 module.exports = { activate, deactivate };
