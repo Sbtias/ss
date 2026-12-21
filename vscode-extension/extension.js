@@ -108,7 +108,7 @@ function activate(context) {
             if (!fs.existsSync(file)) continue;
             const source = fs.readFileSync(file, "utf8");
             for (const match of source.matchAll(/\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g)) {
-              const args = [...match[2].matchAll(/\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b/g)].map(x => x[1]);
+              const args = [...match[2].matchAll(/(?:\b(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b)/g)].map(x => x[1] || x[2]);
               const snippet = match[1] + "(" + args.map((arg, i) => "${" + (i + 1) + ":" + arg + "}").join(", ") + ")";
               libraryFunctions.push(makeItem(match[1], "Function from " + name + ".ss", vscode.CompletionItemKind.Function, snippet));
             }
@@ -176,13 +176,13 @@ function activate(context) {
       const declaredVariables = new Set();
       const declaredFunctions = new Set();
       const parameters = new Set();
-      const declarationRegex = /\\blet\\s+(?:(?:int8|int16|int32|int64|float32|float64|double|string|bool)\\s+)?([A-Za-z_]\\w*)/g;
+      const declarationRegex = /\blet\s+(?:(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+)?([A-Za-z_]\w*)/g;
       const functionRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
       let match;
       while ((match = declarationRegex.exec(source))) declaredVariables.add(match[1]);
       while ((match = functionRegex.exec(source))) {
         declaredFunctions.add(match[1]);
-        const params = match[2].matchAll(/(?:\\b(int8|int16|int32|int64|float32|float64|double|string|bool)\\s+([A-Za-z_]\\w*)|\\b([A-Za-z_]\\w*)\\s+(int8|int16|int32|int64|float32|float64|double|string|bool)\\b)/g);
+        const params = match[2].matchAll(/(?:\b(int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|\b([A-Za-z_]\w*)\s+(int8|int16|int32|int64|float32|float64|double|string|bool)\b)/g);
         for (const p of params) parameters.add(p[2] || p[3]);
       }
 
