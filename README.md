@@ -35,7 +35,8 @@ Check syntax: `sbt check hello.ss`
 - Functions: `fn add(a int32, b int32) -> int32 { return a + b }`
 - Conditions: `if condition { ... } else { ... }`
 - Loops: `while condition { ... }`
-- Output: `console.println(value)` and `console.print(value)`\n- Input: `console.input("Prompt: ")` reads a line and returns a string. Typed numeric variables convert valid numeric input automatically, for example `let age: int16 = console.input("Age: ")`. Invalid numeric input produces an SBT error.
+- Output: `console.println(value)` and `console.print(value)`
+- Input: `console.input("Prompt: ")` reads a line and returns a string. Typed numeric variables convert valid numeric input automatically, for example `let age: int16 = console.input("Age: ")`. Invalid numeric input produces an SBT error.
 - Prefix check: `console.startswith(text, prefix)` returns `true` if `text` begins with `prefix`, otherwise `false`.
 - Comments: `// line` and `/* block */`
 
