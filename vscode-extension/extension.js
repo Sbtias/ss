@@ -2,82 +2,176 @@ const vscode = require("vscode");
 
 const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "string", "bool", "void"];
 const KEYWORDS = ["tolet", "fn", "if", "else", "while", "return", "break", "continue"];
-const CONSOLE_MEMBERS = [
-  ["println", "Print values followed by a newline.", "console.println(${1:value})"],
-];
-const MATH_MEMBERS = [
-  ["sqrt", "Return the square root of a number.", "math.sqrt(${1:number})"],
-  ["pow", "Raise a number to a power.", "math.pow(${1:base}, ${2:exponent})"],
-  ["floor", "Round a number down.", "math.floor(${1:number})"],
-  ["ceil", "Round a number up.", "math.ceil(${1:number})"],
-  ["abs", "Return the absolute value.", "math.abs(${1:number})"],
-  ["pi", "The mathematical constant π.", "math.pi"],
-];
 const BUILTINS = [
-  ["print", "Print values using the runtime print function.", "print(${1:value})"],
+  ["print", "Print values.", "print(${1:value})"],
   ["len", "Get the length of a value.", "len(${1:value})"],
   ["str", "Convert a value to a string.", "str(${1:value})"],
   ["int", "Convert a value to an integer.", "int(${1:value})"],
-  ["float", "Convert a value to a floating-point number.", "float(${1:value})"],
+  ["float", "Convert a value to a floating-point number.", "float(${1:value})"]
 ];
+const MEMBERS = {
+  console: [
+    ["println", "Print values followed by a newline.", "println(${1:value})"]
+  ],
+  math: [
+    ["sqrt", "Square root.", "sqrt(${1:number})"],
+    ["pow", "Raise a number to a power.", "pow(${1:base}, ${2:exponent})"],
+    ["floor", "Round down.", "floor(${1:number})"],
+    ["ceil", "Round up.", "ceil(${1:number})"],
+    ["abs", "Absolute value.", "abs(${1:number})"],
+    ["pi", "The mathematical constant π.", "pi"]
+  ]
+};
 
-function item(label, detail, kind, insertText, documentation) {
+function makeItem(label, detail, kind, snippet, documentation) {
   const result = new vscode.CompletionItem(label, kind);
   result.detail = detail;
   result.documentation = new vscode.MarkdownString(documentation || detail);
-  if (insertText) result.insertText = new vscode.SnippetString(insertText);
+  result.filterText = label;
+  if (snippet) result.insertText = new vscode.SnippetString(snippet);
   return result;
 }
 
 function activate(context) {
-  const provider = vscode.languages.registerCompletionItemProvider(
+  const completionProvider = vscode.languages.registerCompletionItemProvider(
     { language: "sbt", scheme: "file" },
     {
-      provideCompletionItems(document, position) {
+      provideCompletionItems(document, position, token, completionContext) {
         const line = document.lineAt(position).text;
         const before = line.slice(0, position.character);
         const memberMatch = before.match(/\b(console|math)\.([A-Za-z_]*)$/);
 
+        // Dot-triggered suggestions are only offered for known namespaces.
+        if (completionContext.triggerKind === vscode.CompletionTriggerKind.TriggerCharacter) {
+          if (!memberMatch) return [];
+        }
+
         if (memberMatch) {
           const namespace = memberMatch[1];
           const prefix = memberMatch[2].toLowerCase();
-          const members = namespace === "console" ? CONSOLE_MEMBERS : MATH_MEMBERS;
-          return members
+          const start = position.translate(0, -prefix.length);
+          const replaceRange = new vscode.Range(start, position);
+          return MEMBERS[namespace]
             .filter(([name]) => name.startsWith(prefix))
-            .map(([name, description, snippet]) =>
-              item(name, namespace + " member", vscode.CompletionItemKind.Method, snippet, description)
-            );
+            .map(([name, description, snippet]) => {
+              const result = makeItem(name, namespace + " member", vscode.CompletionItemKind.Method, snippet, description);
+              result.range = replaceRange;
+              result.sortText = "0_" + name;
+              return result;
+            });
         }
 
-        const settings = vscode.workspace.getConfiguration("sbt");
+        // General completions appear on explicit Ctrl+Space, not on every keystroke.
+        const word = document.getWordRangeAtPosition(position);
+        const replaceRange = word || new vscode.Range(position, position);
         const results = [];
-        for (const word of KEYWORDS) {
-          results.push(item(word, "SBT keyword", vscode.CompletionItemKind.Keyword));
+        for (const keyword of KEYWORDS) {
+          const result = makeItem(keyword, "SBT keyword", vscode.CompletionItemKind.Keyword);
+          result.range = replaceRange;
+          results.push(result);
         }
         for (const type of TYPES) {
-          results.push(item(type, "SBT type", vscode.CompletionItemKind.Type));
+          const result = makeItem(type, "SBT type", vscode.CompletionItemKind.Type);
+          result.range = replaceRange;
+          results.push(result);
         }
-        if (settings.get("completion.showBuiltins", true)) {
-          for (const [name, description, snippet] of BUILTINS) {
-            results.push(item(name, "Built-in function", vscode.CompletionItemKind.Function, snippet, description));
-          }
+        for (const [name, description, snippet] of BUILTINS) {
+          const result = makeItem(name, "Built-in function", vscode.CompletionItemKind.Function, snippet, description);
+          result.range = replaceRange;
+          results.push(result);
         }
-        results.push(item("console", "Console namespace", vscode.CompletionItemKind.Module, "console"));
-        results.push(item("math", "Math namespace", vscode.CompletionItemKind.Module, "math"));
-        results.push(item("main", "Create the program entry point", vscode.CompletionItemKind.Snippet,
-          "fn main() {\n\t$0\n}\n\nmain()"));
-        results.push(item("tolet", "Declare a typed variable", vscode.CompletionItemKind.Snippet,
-          "tolet ${1:name} ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:value}"));
-        results.push(item("fn", "Declare a function", vscode.CompletionItemKind.Snippet,
-          "fn ${1:name}(${2:param int32}) -> ${3:int32} {\n\treturn ${4:param}\n}"));
+        for (const namespace of Object.keys(MEMBERS)) {
+          const result = makeItem(namespace, "SBT namespace", vscode.CompletionItemKind.Module);
+          result.range = replaceRange;
+          results.push(result);
+        }
+        const fn = makeItem("fn", "Function declaration", vscode.CompletionItemKind.Snippet,
+          "fn ${1:name}(${2:param} ${3|int8,int16,int32,int64,float32,float64,string,bool|}) -> ${4:int32} {\n\t$0\n}");
+        fn.range = replaceRange;
+        results.push(fn);
+        const variable = makeItem("tolet", "Typed variable declaration", vscode.CompletionItemKind.Snippet,
+          "tolet ${1:name} ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:value}");
+        variable.range = replaceRange;
+        results.push(variable);
         return results;
       }
     },
     "."
   );
-  context.subscriptions.push(provider);
+
+  const tokenTypes = ["function", "variable", "parameter", "namespace"];
+  const tokenModifiers = ["declaration", "readonly"];
+  const legend = new vscode.SemanticTokensLegend(tokenTypes, tokenModifiers);
+
+  const semanticProvider = {
+    provideDocumentSemanticTokens(document) {
+      const source = document.getText();
+      const declaredVariables = new Set();
+      const declaredFunctions = new Set();
+      const parameters = new Set();
+      const declarationRegex = /\btolet\s+([A-Za-z_]\w*)/g;
+      const functionRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
+      let match;
+      while ((match = declarationRegex.exec(source))) declaredVariables.add(match[1]);
+      while ((match = functionRegex.exec(source))) {
+        declaredFunctions.add(match[1]);
+        const params = match[2].matchAll(/\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|string|bool)\b/g);
+        for (const p of params) parameters.add(p[1]);
+      }
+
+      const builder = new vscode.SemanticTokensBuilder(legend);
+      const lines = source.split(/\r?\n/);
+      let inBlockComment = false;
+      for (let lineNo = 0; lineNo < lines.length; lineNo++) {
+        const line = lines[lineNo];
+        let i = 0;
+        while (i < line.length) {
+          if (inBlockComment) {
+            const end = line.indexOf("*/", i);
+            if (end < 0) break;
+            inBlockComment = false;
+            i = end + 2;
+            continue;
+          }
+          if (line.startsWith("/*", i)) { inBlockComment = true; i += 2; continue; }
+          if (line.startsWith("//", i)) break;
+          if (line[i] === '"') {
+            i++;
+            while (i < line.length) {
+              if (line[i] === "\\") { i += 2; continue; }
+              if (line[i] === '"') { i++; break; }
+              i++;
+            }
+            continue;
+          }
+          if (/[A-Za-z_]/.test(line[i])) {
+            const start = i++;
+            while (i < line.length && /[A-Za-z0-9_]/.test(line[i])) i++;
+            const word = line.slice(start, i);
+            const before = line.slice(0, start);
+            const after = line.slice(i);
+            let type = null;
+            let modifiers = 0;
+            if (declaredFunctions.has(word) && /\bfn\s+$/.test(before)) { type = "function"; modifiers = 1; }
+            else if (parameters.has(word) && /\bfn\b/.test(before) && /\b(?:int8|int16|int32|int64|float32|float64|string|bool)\b/.test(after)) { type = "parameter"; modifiers = 1; }
+            else if (declaredVariables.has(word) && /\btolet\s+$/.test(before)) { type = "variable"; modifiers = 1; }
+            else if (/^(console|math)$/.test(word) && /^\s*\./.test(after)) { type = "namespace"; }
+            else if (declaredFunctions.has(word) && /^\s*\(/.test(after)) { type = "function"; }
+            else if (declaredVariables.has(word)) { type = "variable"; }
+            if (type) builder.push(lineNo, start, word.length, tokenTypes.indexOf(type), modifiers);
+            continue;
+          }
+          i++;
+        }
+      }
+      return builder.build();
+    }
+  };
+  context.subscriptions.push(completionProvider);
+  context.subscriptions.push(vscode.languages.registerDocumentSemanticTokensProvider(
+    { language: "sbt", scheme: "file" }, semanticProvider, legend
+  ));
 }
 
 function deactivate() {}
-
 module.exports = { activate, deactivate };
