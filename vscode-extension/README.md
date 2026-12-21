@@ -38,4 +38,4 @@ langkit.rule("identifier", "[A-Za-z_][A-Za-z0-9_]*")
 langkit.save("Nova.language.json")
 ```
 
-`langkit.build()` returns the JSON specification as a string. `langkit.save(path)` writes it to a file.
+`langkit.tokenize(source)` runs a simple lexer using the declared rules and returns JSON tokens. `langkit.build()` returns the JSON specification as a string. `langkit.save(path)` writes it to a file.
