@@ -153,7 +153,7 @@ function activate(context) {
         variable.range = replaceRange;
         results.push(variable);
         const classSnippet = makeItem("class", "Class declaration", vscode.CompletionItemKind.Snippet,
-          "class ${1:Name} {\\n\\tlet string name = \"\"\\n\\t$0\\n}");
+          "class ${1:Name} {\n\tlet string name = \"\"\n\t$0\n}");
         classSnippet.range = replaceRange;
         results.push(classSnippet);
         const enumSnippet = makeItem("enum", "Enum declaration", vscode.CompletionItemKind.Snippet,
