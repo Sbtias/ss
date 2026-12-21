@@ -43,8 +43,7 @@ function item(label, detail, kind, insertText, documentation) {
 
 function parseDocument(document) {
   const source = document.getText();
-  const symbols = { variables: new Map(), functions: new Map(), classes: new Map(), enums: new Map(), parameters: new Map() };
-  const classRanges = [];
+  const symbols = { variables: new Map(), functions: new Map(), classes: new Map(), enums: new Map(), parameters: new Map(), classRanges: [] };
   const classRegex = /\bclass\s+([A-Za-z_]\w*)\s*\{/g;
   let m;
   while ((m = classRegex.exec(source))) {
@@ -63,7 +62,7 @@ function parseDocument(document) {
     let method;
     while ((method = methodRegex.exec(body))) cls.methods.set(method[1], method[2]);
     symbols.classes.set(cls.name, cls);
-    classRanges.push([m.index, end]);
+    symbols.classRanges.push({ start: m.index, end, cls });
     classRegex.lastIndex = end;
   }
 
@@ -75,6 +74,8 @@ function parseDocument(document) {
 
   const variableRegex = /\blet\s+(?:(int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|([A-Za-z_]\w*)\s*:\s*(int8|int16|int32|int64|float32|float64|double|string|bool))\s*=/g;
   while ((m = variableRegex.exec(source))) symbols.variables.set(m[2] || m[3], m[1] || m[4]);
+  const objectVariableRegex = /\\blet\\s+([A-Za-z_]\\w*)\\s+([A-Za-z_]\\w*)\\s*=/g;
+  while ((m = objectVariableRegex.exec(source))) if (symbols.classes.has(m[1])) symbols.variables.set(m[2], m[1]);
 
   const functionRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
   while ((m = functionRegex.exec(source))) {
@@ -122,12 +123,9 @@ function activate(context) {
           let members = [];
           if (receiver === "console" || receiver === "math" || receiver === "langkit") members = MEMBERS[receiver] || [];
           else {
+            const offset = document.offsetAt(position);
             const cls = receiver === "this"
-              ? [...symbols.classes.values()].find(c => {
-                  const lineNo = document.offsetAt(position);
-                  const start = document.getText().lastIndexOf("class " + c.name, lineNo);
-                  return start >= 0;
-                })
+              ? (symbols.classRanges.filter(r => r.start < offset && offset < r.end).sort((a,b)=>b.start-a.start)[0] || {}).cls
               : symbols.classes.get(symbols.variables.get(receiver));
             if (cls) members = [
               ...[...cls.fields].map(([name, type]) => [name, "Field: " + type, name]),
