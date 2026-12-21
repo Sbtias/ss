@@ -14,7 +14,12 @@
     "editorBracketMatch.background": "#243449",
     "editorBracketMatch.border": "#7dd3fc",
     "editorLineHighlightBackground": "#171e28",
-    "editorWhitespace.foreground": "#263241"
+    "editorWhitespace.foreground": "#263241",
+    "editorSuggestWidget.background": "#151d28",
+    "editorSuggestWidget.border": "#304258",
+    "editorSuggestWidget.selectedBackground": "#26384d",
+    "editorHoverWidget.background": "#151d28",
+    "editorHoverWidget.border": "#304258"
   },
   "tokenColors": [
     {
@@ -140,6 +145,41 @@
       "settings": {
         "foreground": "#ff5370",
         "fontStyle": "underline"
+      }
+    },
+    {
+      "scope": [
+        "variable.language.property"
+      ],
+      "settings": {
+        "foreground": "#f6a6d7"
+      }
+    },
+    {
+      "scope": [
+        "meta.function.parameters",
+        "variable.parameter"
+      ],
+      "settings": {
+        "foreground": "#ffcb6b"
+      }
+    },
+    {
+      "scope": [
+        "punctuation.section.block.begin",
+        "punctuation.section.block.end"
+      ],
+      "settings": {
+        "foreground": "#89ddff"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.namespace"
+      ],
+      "settings": {
+        "foreground": "#ffcb6b",
+        "fontStyle": "bold"
       }
     }
   ]
