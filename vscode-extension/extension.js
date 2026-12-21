@@ -1,4 +1,6 @@
 const vscode = require("vscode");
+const fs = require("fs");
+const path = require("path");
 
 const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "string", "bool", "void"];
 const KEYWORDS = ["tolet", "fn", "if", "else", "while", "return", "break", "continue"];
@@ -59,6 +61,49 @@ function activate(context) {
               result.sortText = "0_" + name;
               return result;
             });
+        }
+
+        // Complete built-in and workspace libraries after an include directive.
+        const includeMatch = before.match(/--include\\s+--["']([^"']*)$/);
+        if (includeMatch) {
+          const prefix = includeMatch[1].toLowerCase();
+          const names = new Set(["math", "langkit"]);
+          for (const folder of vscode.workspace.workspaceFolders || []) {
+            const libDir = path.join(folder.uri.fsPath, "libs");
+            if (!fs.existsSync(libDir)) continue;
+            for (const entry of fs.readdirSync(libDir, { withFileTypes: true })) {
+              if (entry.isFile() && entry.name.endsWith(".ss")) names.add(entry.name.slice(0, -3));
+            }
+          }
+          const range = new vscode.Range(position.translate(0, -includeMatch[1].length), position);
+          return [...names].filter(name => name.toLowerCase().startsWith(prefix)).sort().map(name => {
+            const item = makeItem(name, "SBT library", vscode.CompletionItemKind.Module, name + "!");
+            item.range = range;
+            return item;
+          });
+        }
+
+        // Suggest functions declared in libraries included by this document.
+        const included = [...document.getText().matchAll(/--include\\s+--["']([^"']+)!["']/g)]
+          .map(match => match[1]).filter(name => !["math", "langkit"].includes(name));
+        const libraryFunctions = [];
+        for (const folder of vscode.workspace.workspaceFolders || []) {
+          const libDir = path.join(folder.uri.fsPath, "libs");
+          for (const name of included) {
+            const file = path.join(libDir, name + ".ss");
+            if (!fs.existsSync(file)) continue;
+            const source = fs.readFileSync(file, "utf8");
+            for (const match of source.matchAll(/\\bfn\\s+([A-Za-z_]\\w*)\\s*\\(([^)]*)\\)/g)) {
+              const args = [...match[2].matchAll(/\\b([A-Za-z_]\\w*)\\s+(?:int8|int16|int32|int64|float32|float64|string|bool)\\b/g)].map(x => x[1]);
+              const snippet = match[1] + "(" + args.map((arg, i) => "${" + (i + 1) + ":" + arg + "}").join(", ") + ")";
+              libraryFunctions.push(makeItem(match[1], "Function from " + name + ".ss", vscode.CompletionItemKind.Function, snippet));
+            }
+          }
+        }
+        if (libraryFunctions.length) {
+          const word = document.getWordRangeAtPosition(position);
+          for (const item of libraryFunctions) item.range = word || new vscode.Range(position, position);
+          return libraryFunctions;
         }
 
         // General completions appear on explicit Ctrl+Space, not on every keystroke.
