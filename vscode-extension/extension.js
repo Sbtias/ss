@@ -13,7 +13,9 @@ const BUILTINS = [
 ];
 const MEMBERS = {
   console: [
-    ["println", "Print values followed by a newline.", "println(${1:value})"],\n    ["print", "Print without adding a newline.", "print(${1:value})"],\n    ["input", "Read a line of text from the user. Returns a string.", "input(${1:prompt})"],
+    ["println", "Print values followed by a newline.", "println(${1:value})"],
+    ["print", "Print without adding a newline.", "print(${1:value})"],
+    ["input", "Read a line of text from the user. Returns a string.", "input(${1:prompt})"],
     ["startswith", "Check whether a string begins with a prefix. Returns true or false.", "startswith(${1:text}, ${2:prefix})"]
   ],
   math: [
