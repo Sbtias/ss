@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sbtlang"
+version = "1.0.0"
+description = "SBT Lang interpreter and bytecode compiler"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+sbt = "sbtlang.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
