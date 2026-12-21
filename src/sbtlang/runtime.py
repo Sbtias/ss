@@ -3,7 +3,7 @@ import ast, json, math, re, sys
 from pathlib import Path
 
 TOKEN = re.compile(r'\s+|//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:(?:\\.)|[^\'\\])*\'|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|->|==|!=|<=|>=|&&|\|\||[{}(),;.+*/%<>=!:-]')
-TYPES = {"int8","int16","int32","int64","float32","float64","string","bool"}
+TYPES = {"int8","int16","int32","int64","float32","float64","double","string","bool"}
 
 class SBTError(Exception): pass
 
@@ -41,21 +41,43 @@ class Parser:
         self.take("}"); return ("block",b)
     def statement(self):
         if self.peek()==("NAME","let"):
-            self.take(); n=self.name(); typ=None
-            if self.match(":"): typ=self.name()
-            elif self.peek()[0]=="NAME" and self.peek()[1] in TYPES: typ=self.take()[1]
+            self.take(); first=self.name(); typ=None
+            if first in TYPES:
+                typ=first; n=self.name()
+            else:
+                n=first
+                if self.match(":"): typ=self.name()
+                elif self.peek()[0]=="NAME" and self.peek()[1] in TYPES: typ=self.take()[1]
             self.take("="); e=self.expr(); self.match(";"); return ("let",n,typ,e)
         if self.peek()==("NAME","fn"):
             self.take(); n=self.name(); self.take("("); params=[]
             if self.peek()[0]!=")":
                 while True:
-                    p=self.name(); typ=None
-                    if self.peek()[0]=="NAME" and self.peek()[1] in TYPES: typ=self.take()[1]
+                    first=self.name(); typ=None
+                    if first in TYPES:
+                        typ=first; p=self.name()
+                    else:
+                        p=first
+                        if self.peek()[0]=="NAME" and self.peek()[1] in TYPES: typ=self.take()[1]
                     params.append((p,typ))
                     if not self.match(","): break
             self.take(")"); ret=None
             if self.match("->"): ret=self.name()
             return ("fn",n,params,ret,self.block())
+        if self.peek()==("NAME","enum"):
+            self.take(); n=self.name(); self.take("{"); members=[]
+            while self.peek()[0]!="}":
+                members.append(self.name())
+                if not self.match(",") and self.peek()[0]!="}": raise SBTError("Expected ',' or '}' in enum")
+            self.take("}"); return ("enum",n,members)
+        if self.peek()==("NAME","class"):
+            self.take(); n=self.name(); self.take("{"); members=[]
+            while self.peek()[0]!="}":
+                if self.peek()[0]=="EOF": raise SBTError("Unclosed class")
+                member=self.statement()
+                if member[0] not in ("let","fn"): raise SBTError("Classes can contain fields and methods")
+                members.append(member)
+            self.take("}"); return ("class",n,members)
         if self.peek()==("NAME","if"):
             self.take(); cond=self.expr(); yes=self.block(); no=None
             if self.peek()==("NAME","else"): self.take(); no=self.block()
@@ -198,6 +220,18 @@ def console_startswith(value, prefix):
     return value.startswith(prefix)
 
 
+class RuntimeClass:
+    def __init__(self, fields, methods, closure):
+        self.fields=fields; self.methods=methods; self.closure=closure
+
+class RuntimeInstance:
+    def __init__(self, definition):
+        self.definition=definition; self.fields={}
+
+class BoundMethod:
+    def __init__(self, instance, function):
+        self.instance=instance; self.function=function
+
 class Interpreter:
     def __init__(self):
         self.global_env=Env()
@@ -220,13 +254,21 @@ class Interpreter:
         if k=="get":
             obj=self.eval_expr(node[1],env); key=node[2]
             if isinstance(obj,dict) and key in obj: return obj[key]
+            if isinstance(obj,RuntimeInstance):
+                if key in obj.fields: return obj.fields[key]
+                if key in obj.definition.methods: return BoundMethod(obj,obj.definition.methods[key])
             raise SBTError(f"Unknown property: {key}")
         if k=="unary":
             v=self.eval_expr(node[2],env); return -v if node[1]=="-" else not v
         if k=="assign":
             target=node[1]
-            if target[0]!="var": raise SBTError("Assignment target must be a variable")
-            v=self.eval_expr(node[2],env); env.set(target[1],v); return v
+            v=self.eval_expr(node[2],env)
+            if target[0]=="var": env.set(target[1],v); return v
+            if target[0]=="get":
+                obj=self.eval_expr(target[1],env)
+                if isinstance(obj,RuntimeInstance): obj.fields[target[2]]=v; return v
+                if isinstance(obj,dict): obj[target[2]]=v; return v
+            raise SBTError("Assignment target must be a variable or object property")
         if k=="binary":
             op=node[1]; a=self.eval_expr(node[2],env)
             if op=="&&": return bool(a) and bool(self.eval_expr(node[3],env))
@@ -236,6 +278,22 @@ class Interpreter:
              "==":lambda:a==b,"!=":lambda:a!=b,"<":lambda:a<b,">":lambda:a>b,"<=":lambda:a<=b,">=":lambda:a>=b}[op]()
         if k=="call":
             fn=self.eval_expr(node[1],env); args=[self.eval_expr(x,env) for x in node[2]]
+            if isinstance(fn,RuntimeClass):
+                instance=RuntimeInstance(fn)
+                for field in fn.fields:
+                    _,name,typ,expr=field
+                    value=self.eval_expr(expr,fn.closure)
+                    if typ: self.check_type(value,typ)
+                    instance.fields[name]=value
+                return instance
+            if isinstance(fn,BoundMethod):
+                method=fn.function
+                if len(args)!=len(method.params): raise SBTError("Wrong number of method arguments")
+                local=Env(method.closure); local.values["this"]=fn.instance
+                for (name,_),value in zip(method.params,args): local.values[name]=value
+                try: self.exec_block(method.body,local)
+                except ReturnSignal as r: return r.value
+                return None
             if isinstance(fn,Function):
                 if len(args)!=len(fn.params): raise SBTError("Wrong number of function arguments")
                 local=Env(fn.closure)
@@ -259,12 +317,17 @@ class Interpreter:
             if typ and isinstance(v,str) and typ in ("int8","int16","int32","int64"):
                 try: v=int(v.strip())
                 except ValueError: raise SBTError(f"Input value {v!r} is not a valid {typ}")
-            elif typ and isinstance(v,str) and typ in ("float32","float64"):
+            elif typ and isinstance(v,str) and typ in ("float32","float64","double"):
                 try: v=float(v.strip())
                 except ValueError: raise SBTError(f"Input value {v!r} is not a valid {typ}")
             if typ: self.check_type(v,typ)
             env.values[s[1]]=v
         elif k=="fn": env.values[s[1]]=Function(s[2],s[4][1],env,s[3])
+        elif k=="enum": env.values[s[1]]={member:member for member in s[2]}
+        elif k=="class":
+            fields=[m for m in s[2] if m[0]=="let"]
+            methods={m[1]:Function(m[2],m[4][1],env,m[3]) for m in s[2] if m[0]=="fn"}
+            env.values[s[1]]=RuntimeClass(fields,methods,env)
         elif k=="expr": self.eval_expr(s[1],env)
         elif k=="if":
             if self.eval_expr(s[1],env): self.exec_block(s[2][1],Env(env))
@@ -284,7 +347,8 @@ class Interpreter:
         "int32":lambda:isinstance(v,int) and not isinstance(v,bool) and -(2**31)<=v<2**31,
         "int64":lambda:isinstance(v,int) and not isinstance(v,bool) and -(2**63)<=v<2**63,
         "float32":lambda:isinstance(v,(int,float)) and not isinstance(v,bool),
-        "float64":lambda:isinstance(v,(int,float)) and not isinstance(v,bool)}
+        "float64":lambda:isinstance(v,(int,float)) and not isinstance(v,bool),
+        "double":lambda:isinstance(v,(int,float)) and not isinstance(v,bool)}
         if t not in ok: raise SBTError(f"Unknown type: {t}")
         if not ok[t](): raise SBTError(f"Value {v!r} does not match type {t}")
     def run(self,tree):
