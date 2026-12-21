@@ -8,13 +8,13 @@
       "include": "#directives"
     },
     {
+      "include": "#strings"
+    },
+    {
       "include": "#function-declarations"
     },
     {
       "include": "#variable-declarations"
-    },
-    {
-      "include": "#strings"
     },
     {
       "include": "#keywords"
@@ -29,7 +29,7 @@
       "include": "#builtins"
     },
     {
-      "include": "#member-names"
+      "include": "#namespaces"
     },
     {
       "include": "#function-calls"
@@ -66,7 +66,7 @@
         },
         {
           "name": "string.quoted.double.sbt",
-          "begin": "(?<=--)\"",
+          "begin": "(?<=-- )\"",
           "end": "\"",
           "patterns": [
             {
@@ -78,71 +78,6 @@
               "match": "!"
             }
           ]
-        }
-      ]
-    },
-    "function-declarations": {
-      "name": "meta.function.sbt",
-      "begin": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
-      "beginCaptures": {
-        "1": {
-          "name": "storage.type.function.sbt"
-        },
-        "2": {
-          "name": "entity.name.function.sbt"
-        }
-      },
-      "end": "(?=\\{)",
-      "patterns": [
-        {
-          "include": "#parameter-names"
-        },
-        {
-          "include": "#types"
-        },
-        {
-          "include": "#punctuation"
-        },
-        {
-          "include": "#operators"
-        }
-      ]
-    },
-    "parameter-names": {
-      "patterns": [
-        {
-          "name": "variable.parameter.sbt",
-          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s+(?:int8|int16|int32|int64|uint8|uint16|uint32|uint64|float32|float64|string|bool|void)\\b)"
-        }
-      ]
-    },
-    "variable-declarations": {
-      "name": "meta.variable.sbt",
-      "begin": "\\b(tolet)\\s+([A-Za-z_][A-Za-z0-9_]*)",
-      "beginCaptures": {
-        "1": {
-          "name": "keyword.declaration.variable.sbt"
-        },
-        "2": {
-          "name": "variable.other.sbt"
-        }
-      },
-      "end": "(?=$|;)",
-      "patterns": [
-        {
-          "include": "#types"
-        },
-        {
-          "include": "#numbers"
-        },
-        {
-          "include": "#strings"
-        },
-        {
-          "include": "#constants"
-        },
-        {
-          "include": "#operators"
         }
       ]
     },
@@ -165,6 +100,64 @@
         }
       ]
     },
+    "function-declarations": {
+      "name": "meta.function.sbt",
+      "begin": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.function.sbt"
+        },
+        "2": {
+          "name": "entity.name.function.sbt"
+        }
+      },
+      "end": "(?=\\{)",
+      "patterns": [
+        {
+          "name": "variable.parameter.sbt",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s+(?:int8|int16|int32|int64|uint8|uint16|uint32|uint64|float32|float64|string|bool)\\b)"
+        },
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "variable-declarations": {
+      "name": "meta.variable.sbt",
+      "begin": "\\b(tolet)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.declaration.variable.sbt"
+        },
+        "2": {
+          "name": "variable.other.sbt"
+        }
+      },
+      "end": "(?=$|;|\\})",
+      "patterns": [
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#constants"
+        },
+        {
+          "include": "#operators"
+        }
+      ]
+    },
     "keywords": {
       "name": "keyword.control.sbt",
       "match": "\\b(tolet|fn|if|else|while|return|break|continue)\\b"
@@ -179,9 +172,9 @@
     },
     "builtins": {
       "name": "support.function.builtin.sbt",
-      "match": "\\b(print|len|str|int|float|sqrt|pow|abs|min|max|round)\\b(?=\\s*\\()"
+      "match": "\\b(print|println|len|str|int|float|sqrt|pow|abs|min|max|round)\\b(?=\\s*\\()"
     },
-    "member-names": {
+    "namespaces": {
       "patterns": [
         {
           "name": "support.type.sbt",
@@ -189,7 +182,7 @@
         },
         {
           "name": "entity.name.function.member.sbt",
-          "match": "(?<=\\.)\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
+          "match": "(?<=\\.)[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
         }
       ]
     },
@@ -199,7 +192,7 @@
     },
     "numbers": {
       "name": "constant.numeric.sbt",
-      "match": "\\b(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|\\d+(?:\\.\\d+)?)\\b"
+      "match": "\\b(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
     },
     "operators": {
       "name": "keyword.operator.sbt",
