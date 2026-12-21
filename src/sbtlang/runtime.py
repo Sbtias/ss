@@ -40,9 +40,10 @@ class Parser:
             b.append(self.statement())
         self.take("}"); return ("block",b)
     def statement(self):
-        if self.peek()==("NAME","tolet"):
+        if self.peek()==("NAME","let"):
             self.take(); n=self.name(); typ=None
-            if self.peek()[0]=="NAME" and self.peek()[1] in TYPES: typ=self.take()[1]
+            if self.match(":"): typ=self.name()
+            elif self.peek()[0]=="NAME" and self.peek()[1] in TYPES: typ=self.take()[1]
             self.take("="); e=self.expr(); self.match(";"); return ("let",n,typ,e)
         if self.peek()==("NAME","fn"):
             self.take(); n=self.name(); self.take("("); params=[]
@@ -183,6 +184,13 @@ def create_langkit_namespace():
             "rule": add_rule, "tokenize": tokenize, "build": build, "save": save}
 
 
+def console_input(prompt=""):
+    """Read one line of text from standard input."""
+    if not isinstance(prompt, str):
+        raise SBTError("console.input expects a string prompt")
+    return input(prompt)
+
+
 def console_startswith(value, prefix):
     """Return whether a string starts with the supplied prefix."""
     if not isinstance(value, str) or not isinstance(prefix, str):
@@ -197,6 +205,8 @@ class Interpreter:
             "langkit": create_langkit_namespace(),
             "console": {
                 "println": lambda *x: print(*x),
+                "print": lambda *x: print(*x, end=""),
+                "input": console_input,
                 "startswith": console_startswith
             },
             "print": lambda *x: print(*x),
@@ -246,6 +256,12 @@ class Interpreter:
         if k=="program" or k=="block": self.exec_block(s[1],env)
         elif k=="let":
             v=self.eval_expr(s[3],env); typ=s[2]
+            if typ and isinstance(v,str) and typ in ("int8","int16","int32","int64"):
+                try: v=int(v.strip())
+                except ValueError: raise SBTError(f"Input value {v!r} is not a valid {typ}")
+            elif typ and isinstance(v,str) and typ in ("float32","float64"):
+                try: v=float(v.strip())
+                except ValueError: raise SBTError(f"Input value {v!r} is not a valid {typ}")
             if typ: self.check_type(v,typ)
             env.values[s[1]]=v
         elif k=="fn": env.values[s[1]]=Function(s[2],s[4][1],env,s[3])
