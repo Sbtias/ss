@@ -1,5 +1,5 @@
 {
-  "scopeName": "source.sbt",
+  "scopeName": "source.softynscript",
   "patterns": [
     {
       "include": "#comments"
@@ -51,11 +51,11 @@
     "comments": {
       "patterns": [
         {
-          "name": "comment.line.double-slash.sbt",
+          "name": "comment.line.double-slash.softynscript",
           "match": "//.*$"
         },
         {
-          "name": "comment.block.sbt",
+          "name": "comment.block.softynscript",
           "begin": "/\\*",
           "end": "\\*/"
         }
@@ -64,20 +64,20 @@
     "directives": {
       "patterns": [
         {
-          "name": "keyword.control.import.sbt",
+          "name": "keyword.control.import.softynscript",
           "match": "--include\\s+--"
         },
         {
-          "name": "string.quoted.double.sbt",
+          "name": "string.quoted.double.softynscript",
           "begin": "--include\\s+--\"",
           "end": "\"",
           "patterns": [
             {
-              "name": "entity.name.namespace.sbt",
+              "name": "entity.name.namespace.softynscript",
               "match": "[A-Za-z_][A-Za-z0-9_]*(?=!)"
             },
             {
-              "name": "punctuation.definition.string.sbt",
+              "name": "punctuation.definition.string.softynscript",
               "match": "!"
             }
           ]
@@ -87,12 +87,12 @@
     "strings": {
       "patterns": [
         {
-          "name": "string.quoted.double.sbt",
+          "name": "string.quoted.double.softynscript",
           "begin": "\"",
           "end": "\"",
           "patterns": [
             {
-              "name": "constant.character.escape.sbt",
+              "name": "constant.character.escape.softynscript",
               "match": "\\\\(?:[\\\\\"nrt0]|u[0-9A-Fa-f]{4})"
             }
           ]
@@ -100,20 +100,20 @@
       ]
     },
     "function-declarations": {
-      "name": "meta.function.declaration.sbt",
+      "name": "meta.function.declaration.softynscript",
       "begin": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
       "beginCaptures": {
         "1": {
-          "name": "storage.type.function.sbt"
+          "name": "storage.type.function.softynscript"
         },
         "2": {
-          "name": "entity.name.function.sbt"
+          "name": "entity.name.function.softynscript"
         }
       },
       "end": "(?=\\{)",
       "patterns": [
         {
-          "name": "variable.parameter.sbt",
+          "name": "variable.parameter.softynscript",
           "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\\b)"
         },
         {
@@ -128,17 +128,17 @@
       ]
     },
     "variable-declarations": {
-      "name": "meta.variable.declaration.sbt",
+      "name": "meta.variable.declaration.softynscript",
       "begin": "\\b(let)\\s+(?:(int8|int16|int32|int64|float32|float64|double|string|bool)\\s+)?([A-Za-z_][A-Za-z0-9_]*)",
       "beginCaptures": {
         "1": {
-          "name": "keyword.declaration.variable.sbt"
+          "name": "keyword.declaration.variable.softynscript"
         },
         "2": {
-          "name": "storage.type.sbt"
+          "name": "storage.type.softynscript"
         },
         "3": {
-          "name": "variable.other.sbt"
+          "name": "variable.other.softynscript"
         }
       },
       "end": "(?=$|;|\\})",
@@ -161,55 +161,55 @@
       ]
     },
     "keywords": {
-      "name": "keyword.control.sbt",
+      "name": "keyword.control.softynscript",
       "match": "\\b(let|fn|if|else|while|return|break|continue|class|enum)\\b"
     },
     "types": {
-      "name": "storage.type.sbt",
+      "name": "storage.type.softynscript",
       "match": "\\b(int8|int16|int32|int64|float32|float64|double|string|bool|void)\\b"
     },
     "constants": {
-      "name": "constant.language.sbt",
+      "name": "constant.language.softynscript",
       "match": "\\b(true|false|null)\\b"
     },
     "namespaces": {
       "patterns": [
         {
-          "name": "support.type.sbt",
+          "name": "support.type.softynscript",
           "match": "\\b(console|math)\\b(?=\\s*\\.)"
         },
         {
-          "name": "entity.name.function.member.sbt",
+          "name": "entity.name.function.member.softynscript",
           "match": "(?<=\\.)[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
         },
         {
-          "name": "variable.language.property.sbt",
+          "name": "variable.language.property.softynscript",
           "match": "(?<=math\\.)pi\\b"
         }
       ]
     },
     "builtins": {
-      "name": "support.function.builtin.sbt",
+      "name": "support.function.builtin.softynscript",
       "match": "\\b(print|len|str|int|float)\\b(?=\\s*\\()"
     },
     "function-calls": {
-      "name": "entity.name.function.call.sbt",
+      "name": "entity.name.function.call.softynscript",
       "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
     },
     "identifiers": {
-      "name": "variable.other.sbt",
+      "name": "variable.other.softynscript",
       "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
     },
     "numbers": {
-      "name": "constant.numeric.sbt",
+      "name": "constant.numeric.softynscript",
       "match": "\\b(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
     },
     "operators": {
-      "name": "keyword.operator.sbt",
+      "name": "keyword.operator.softynscript",
       "match": "->|==|!=|<=|>=|&&|\\|\\||[+*/%=<>!-]"
     },
     "punctuation": {
-      "name": "punctuation.sbt",
+      "name": "punctuation.softynscript",
       "match": "[{}()\\[\\],.;:]"
     }
   }
