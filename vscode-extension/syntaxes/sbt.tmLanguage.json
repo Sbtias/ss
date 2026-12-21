@@ -166,7 +166,7 @@
     },
     "types": {
       "name": "storage.type.softynscript",
-      "match": "\\b(int8|int16|int32|int64|float32|float64|double|string|bool|void)\\b"
+      "match": "\\b(int8|int16|int32|int64|float32|float64|double|string|bool|dict|void)\\b"
     },
     "constants": {
       "name": "constant.language.softynscript",
