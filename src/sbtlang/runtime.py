@@ -221,8 +221,8 @@ def console_startswith(value, prefix):
 
 
 class RuntimeClass:
-    def __init__(self, fields, methods, closure):
-        self.fields=fields; self.methods=methods; self.closure=closure
+    def __init__(self, name, fields, methods, closure):
+        self.name=name; self.fields=fields; self.methods=methods; self.closure=closure
 
 class RuntimeInstance:
     def __init__(self, definition):
@@ -327,7 +327,7 @@ class Interpreter:
         elif k=="class":
             fields=[m for m in s[2] if m[0]=="let"]
             methods={m[1]:Function(m[2],m[4][1],env,m[3]) for m in s[2] if m[0]=="fn"}
-            env.values[s[1]]=RuntimeClass(fields,methods,env)
+            env.values[s[1]]=RuntimeClass(s[1],fields,methods,env)
         elif k=="expr": self.eval_expr(s[1],env)
         elif k=="if":
             if self.eval_expr(s[1],env): self.exec_block(s[2][1],Env(env))
@@ -349,7 +349,9 @@ class Interpreter:
         "float32":lambda:isinstance(v,(int,float)) and not isinstance(v,bool),
         "float64":lambda:isinstance(v,(int,float)) and not isinstance(v,bool),
         "double":lambda:isinstance(v,(int,float)) and not isinstance(v,bool)}
-        if t not in ok: raise SBTError(f"Unknown type: {t}")
+        if t not in ok:
+            if isinstance(v,RuntimeInstance) and v.definition.name==t: return
+            raise SBTError(f"Unknown type: {t}")
         if not ok[t](): raise SBTError(f"Value {v!r} does not match type {t}")
     def run(self,tree):
         self.exec_stmt(tree,self.global_env)
