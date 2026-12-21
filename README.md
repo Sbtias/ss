@@ -94,3 +94,46 @@ if console.startswith(command, "s") {
 ```
 
 The prefix can contain more than one character, for example `console.startswith(command, "sta")`.
+
+
+## Dictionaries
+
+Use `dict` to declare a dictionary. Keys can be strings, numbers or identifiers. Dictionaries support `.get()`, `.set()`, `.remove()`, `.has()`, `.keys()`, `.values()` and `.size()`.
+
+```ss
+let dict player = {"name": "Alex", "score": 10}
+console.println(player.get("name"))
+player.set("score", 25)
+console.println(player.score)
+console.println(player.has("name"))
+console.println(player.keys())
+```
+
+## Desktop applications
+
+`console.to_app.new()` creates a basic desktop window. Add a title, set its dimensions, add labels or buttons, and call `run()`.
+
+```ss
+let app = console.to_app.new()
+app.title("My first app")
+app.size(640, 480)
+app.label("Welcome to SoftynScript")
+app.button("Close")
+app.run()
+```
+
+## 2D game window
+
+`console.to_game.new()` creates a window with a drawing canvas and basic shapes.
+
+```ss
+let game = console.to_game.new()
+game.size(800, 600)
+game.background("#202020")
+game.rect(100, 100, 120, 80, "orange")
+game.circle(300, 180, 35, "cyan")
+game.text(400, 80, "My game", "white", 24)
+game.run()
+```
+
+These APIs use Python Tkinter, so Tkinter must be installed. This is a basic window and drawing API, not a complete game engine.
