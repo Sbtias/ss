@@ -1,8 +1,8 @@
 {
-  "name": "sbt-lang",
-  "displayName": "SBT Lang",
-  "description": "SBT Lang IntelliSense with live variable, function, class, enum, member and library completion.",
-  "version": "1.9.0",
+  "name": "softynscript",
+  "displayName": "SoftynScript",
+  "description": "SoftynScript IntelliSense with live variable, function, class, enum, member and library completion.",
+  "version": "2.0.0",
   "publisher": "sbtias",
   "license": "MIT",
   "engines": {
@@ -13,11 +13,10 @@
     "Themes"
   ],
   "keywords": [
-    "sbt",
-    "sbt-lang",
+    "softynscript",
+    "ss",
     "language",
-    "syntax",
-    "theme"
+    "programming"
   ],
   "repository": {
     "type": "git",
@@ -38,11 +37,11 @@
   "contributes": {
     "languages": [
       {
-        "id": "sbt",
+        "id": "softynscript",
         "aliases": [
-          "SBT Lang",
-          "SBT",
-          "sbt"
+          "SoftynScript",
+          "SoftynScript",
+          "ss"
         ],
         "extensions": [
           ".ss"
@@ -52,14 +51,14 @@
     ],
     "grammars": [
       {
-        "language": "sbt",
-        "scopeName": "source.sbt",
+        "language": "softynscript",
+        "scopeName": "source.softynscript",
         "path": "./syntaxes/sbt.tmLanguage.json"
       }
     ],
     "snippets": [
       {
-        "language": "sbt",
+        "language": "softynscript",
         "path": "./snippets/sbt.json"
       }
     ],
@@ -73,19 +72,19 @@
     "configuration": {
       "title": "SBT Lang",
       "properties": {
-        "sbt.editor.insertSpaces": {
+        "softynscript.editor.insertSpaces": {
           "type": "boolean",
           "default": true,
           "description": "Use spaces for indentation in SBT files."
         },
-        "sbt.editor.tabSize": {
+        "softynscript.editor.tabSize": {
           "type": "number",
           "default": 4,
           "minimum": 1,
           "maximum": 8,
           "description": "Indentation width for SBT files."
         },
-        "sbt.completion.showBuiltins": {
+        "softynscript.completion.showBuiltins": {
           "type": "boolean",
           "default": true,
           "description": "Show SBT built-in completions in the manual completion list."
