@@ -35,7 +35,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: SBT-VSCode-Extension
-          path: vscode-extension/sbt-lang-1.5.0.vsix
+          path: vscode-extension/sbt-lang-1.6.0.vsix
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
