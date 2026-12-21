@@ -9,8 +9,8 @@ Download **SBT-Setup.exe** from the latest GitHub Actions artifact or Releases. 
 ```ss
 --include --"math!"
 
-tolet age int32 = 13
-tolet name string = "SBT"
+let age: int32 = 13
+let name: string = "SBT"
 
 fn greet(who string) {
     console.println("Hello, " + who)
@@ -30,12 +30,12 @@ Run bytecode: `sbt exec hello.sbc`
 Check syntax: `sbt check hello.ss`
 
 ## Language basics
-- Variables: `tolet count int32 = 10`
+- Variables: `let count: int32 = 10` (also accepts `let count int32 = 10`)
 - Types: `int8`, `int16`, `int32`, `int64`, `float32`, `float64`, `string`, `bool`
 - Functions: `fn add(a int32, b int32) -> int32 { return a + b }`
 - Conditions: `if condition { ... } else { ... }`
 - Loops: `while condition { ... }`
-- Output: `console.println(value)`
+- Output: `console.println(value)` and `console.print(value)`\n- Input: `console.input("Prompt: ")` reads a line and returns a string. Typed numeric variables convert valid numeric input automatically, for example `let age: int16 = console.input("Age: ")`. Invalid numeric input produces an SBT error.
 - Prefix check: `console.startswith(text, prefix)` returns `true` if `text` begins with `prefix`, otherwise `false`.
 - Comments: `// line` and `/* block */`
 
@@ -72,7 +72,7 @@ SBT includes the `langkit` library for describing a new language. Add `--include
 Use `console.startswith(text, prefix)` to check whether a string begins with a letter or a longer prefix. It returns a boolean, so it works directly in an `if` condition:
 
 ```ss
-tolet command string = "start"
+let command string = "start"
 
 if console.startswith(command, "s") {
     console.println("The command starts with S")
