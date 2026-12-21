@@ -176,14 +176,14 @@ function activate(context) {
       const declaredVariables = new Set();
       const declaredFunctions = new Set();
       const parameters = new Set();
-      const declarationRegex = /\blet\s+([A-Za-z_]\w*)/g;
+      const declarationRegex = /\\blet\\s+(?:(?:int8|int16|int32|int64|float32|float64|double|string|bool)\\s+)?([A-Za-z_]\\w*)/g;
       const functionRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
       let match;
       while ((match = declarationRegex.exec(source))) declaredVariables.add(match[1]);
       while ((match = functionRegex.exec(source))) {
         declaredFunctions.add(match[1]);
-        const params = match[2].matchAll(/\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b/g);
-        for (const p of params) parameters.add(p[1]);
+        const params = match[2].matchAll(/(?:\\b(int8|int16|int32|int64|float32|float64|double|string|bool)\\s+([A-Za-z_]\\w*)|\\b([A-Za-z_]\\w*)\\s+(int8|int16|int32|int64|float32|float64|double|string|bool)\\b)/g);
+        for (const p of params) parameters.add(p[2] || p[3]);
       }
 
       const builder = new vscode.SemanticTokensBuilder(legend);
