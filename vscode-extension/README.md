@@ -1,24 +1,42 @@
-# SBT Lang for VS Code
+# SBT Lang for Visual Studio Code
 
-Official language support for **SBT Lang** source files (.ss).
+Language support for **SBT Lang** source files (`.ss`).
 
 ## Features
 
-- Syntax highlighting for keywords, types, functions, built-ins, numbers, strings, comments and imports.
-- Snippets for variables, functions, main, conditions, loops, printing and library imports.
-- Automatic closing and surrounding pairs for brackets and quotes.
-- Indentation and code folding configuration.
-- No extra runtime or extension dependencies.
+- Syntax highlighting for keywords, declarations, functions, parameters, types, strings, escapes, numbers, booleans, operators, namespaces and comments.
+- Included **SBT Dark** color theme.
+- Snippets for program entry points, typed variables, functions, conditionals, loops, output, imports and math.
+- Automatic closing and surrounding of brackets and quotes.
+- Indentation and code folding support.
 
-## Install the VSIX
+## Install
 
-1. Download the sbt-lang-1.1.0.vsix artifact from the latest successful Build Windows installer workflow in GitHub Actions.
-2. Open VS Code.
-3. Open Extensions with Ctrl+Shift+X.
-4. Open the ... menu and choose Install from VSIX...
-5. Select the downloaded .vsix file.
-6. Reopen any .ss file.
+1. Open Extensions in VS Code (`Ctrl+Shift+X`).
+2. Open the Extensions menu (`...`).
+3. Select **Install from VSIX...** and choose the package.
+4. Open an `.ss` file.
+5. To use the included colors, open Color Theme with `Ctrl+K`, then `Ctrl+T`, and select **SBT Dark**.
 
-You can also package it locally from this folder using `npx --yes @vscode/vsce package`.
+## Example
 
-The SBT interpreter is installed separately. This extension provides editor language support; it does not install the interpreter or add an LSP server.
+```sbt
+fn greet(name string) {
+    console.println("Hello, " + name)
+}
+
+fn main() {
+    tolet count int32 = 3
+    tolet title string = "SBT Lang"
+
+    if count > 0 {
+        greet(title)
+    }
+}
+
+main()
+```
+
+## Notes
+
+This extension provides editor language configuration, TextMate syntax highlighting, snippets and a color theme. It does not currently provide a language server, semantic diagnostics, autocomplete from project symbols, or debugging integration.
