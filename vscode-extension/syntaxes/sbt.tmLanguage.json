@@ -1,30 +1,139 @@
 {
   "scopeName": "source.sbt",
   "patterns": [
-    { "include": "#comments" },
-    { "include": "#strings" },
-    { "include": "#includes" },
-    { "include": "#keywords" },
-    { "include": "#types" },
-    { "include": "#constants" },
-    { "include": "#functions" },
-    { "include": "#calls" },
-    { "include": "#numbers" },
-    { "include": "#operators" }
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#directives"
+    },
+    {
+      "include": "#function-declarations"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#builtins"
+    },
+    {
+      "include": "#member-calls"
+    },
+    {
+      "include": "#function-calls"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#punctuation"
+    }
   ],
   "repository": {
-    "comments": { "patterns": [
-      { "name": "comment.line.double-slash.sbt", "match": "//.*$" },
-      { "name": "comment.block.sbt", "begin": "/\\*", "end": "\\*/" }
-    ]},
-    "strings": { "name": "string.quoted.double.sbt", "begin": "\"","end": "\"","patterns": [{"name":"constant.character.escape.sbt","match":"\\\\."}] },
-    "includes": { "name": "keyword.control.import.sbt", "match": "--include\\s+--" },
-    "keywords": { "name": "keyword.control.sbt", "match": "\\b(tolet|fn|if|else|while|return)\\b" },
-    "types": { "name": "storage.type.sbt", "match": "\\b(int8|int16|int32|int64|float32|float64|string|bool|void)\\b" },
-    "constants": { "name": "constant.language.sbt", "match": "\\b(true|false|null)\\b" },
-    "functions": { "name": "entity.name.function.sbt", "match": "\\bfn\\s+([A-Za-z_][A-Za-z0-9_]*)" },
-    "calls": { "name": "support.function.sbt", "match": "\\b(console\\.println|print|len|str|int|float|sqrt|pow)\\b" },
-    "numbers": { "name": "constant.numeric.sbt", "match": "\\b\\d+(\\.\\d+)?\\b" },
-    "operators": { "name": "keyword.operator.sbt", "match": "->|==|!=|<=|>=|&&|\\|\\||[+*/%=<>!-]" }
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.sbt",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.sbt",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.sbt",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.sbt",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "name": "keyword.control.import.sbt",
+          "match": "--include\\s+--"
+        },
+        {
+          "name": "entity.name.namespace.sbt",
+          "match": "[A-Za-z_][A-Za-z0-9_]*(?=!)"
+        }
+      ]
+    },
+    "function-declarations": {
+      "name": "meta.function.sbt",
+      "begin": "\\bfn\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+      "beginCaptures": {
+        "0": {
+          "name": "storage.type.function.sbt"
+        },
+        "1": {
+          "name": "entity.name.function.sbt"
+        }
+      },
+      "end": "(?=\\{)",
+      "patterns": [
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "keywords": {
+      "name": "keyword.control.sbt",
+      "match": "\\b(tolet|fn|if|else|while|return|break|continue)\\b"
+    },
+    "types": {
+      "name": "storage.type.sbt",
+      "match": "\\b(int8|int16|int32|int64|uint8|uint16|uint32|uint64|float32|float64|string|bool|void)\\b"
+    },
+    "constants": {
+      "name": "constant.language.sbt",
+      "match": "\\b(true|false|null)\\b"
+    },
+    "builtins": {
+      "name": "support.function.builtin.sbt",
+      "match": "\\b(console|math|print|len|str|int|float|sqrt|pow|abs|min|max|round)\\b"
+    },
+    "member-calls": {
+      "name": "support.function.sbt",
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\.[A-Za-z_][A-Za-z0-9_]*\\s*\\()"
+    },
+    "function-calls": {
+      "name": "entity.name.function.call.sbt",
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
+    },
+    "numbers": {
+      "name": "constant.numeric.sbt",
+      "match": "\\b(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|\\d+(?:\\.\\d+)?)\\b"
+    },
+    "operators": {
+      "name": "keyword.operator.sbt",
+      "match": "->|==|!=|<=|>=|&&|\\|\\||[+*/%=<>!-]"
+    },
+    "punctuation": {
+      "name": "punctuation.sbt",
+      "match": "[{}()\\[\\],.;:]"
+    }
   }
 }
