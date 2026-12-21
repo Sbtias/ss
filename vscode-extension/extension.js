@@ -185,31 +185,41 @@ function activate(context) {
   const semanticProvider = {
     provideDocumentSemanticTokens(document) {
       const source = document.getText(), symbols = parseDocument(document);
-      const builder = new vscode.SemanticTokensBuilder(legend);
-      const lines = source.split(/\r?\n/);
-      for (let lineNo=0; lineNo<lines.length; lineNo++) {
-        const line=lines[lineNo];
-        const patterns = [
-          [/\bfn\s+([A-Za-z_]\w*)/g,"function"],
-          [/\bclass\s+([A-Za-z_]\w*)/g,"class"],
-          [/\benum\s+([A-Za-z_]\w*)/g,"enum"],
-          [/\blet\s+(?:(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+)?([A-Za-z_]\w*)/g,"variable"]
+      const lines = source.split(/\\r?\\n/);
+      const tokens = [];
+      for (let lineNo = 0; lineNo < lines.length; lineNo++) {
+        const line = lines[lineNo];
+        const declarations = [
+          [/\\bfn\\s+([A-Za-z_]\\w*)/g, "function"],
+          [/\\bclass\\s+([A-Za-z_]\\w*)/g, "class"],
+          [/\\benum\\s+([A-Za-z_]\\w*)/g, "enum"],
+          [/\\blet\\s+(?:(?:int8|int16|int32|int64|float32|float64|double|string|bool)\\s+)?([A-Za-z_]\\w*)/g, "variable"]
         ];
-        for (const [regex,type] of patterns) {
-          let m;
-          while ((m=regex.exec(line))) {
-            const index=m.index+m[0].lastIndexOf(m[1]);
-            builder.push(lineNo,index,m[1].length,tokenTypes.indexOf(type),1);
+        for (const [regex, type] of declarations) {
+          let match;
+          while ((match = regex.exec(line))) {
+            const index = match.index + match[0].lastIndexOf(match[1]);
+            tokens.push({ line: lineNo, start: index, length: match[1].length, type: tokenTypes.indexOf(type), modifier: 1 });
           }
         }
-        const words=/\b[A-Za-z_]\w*\b/g; let m;
-        while((m=words.exec(line))) {
-          const name=m[0], after=line.slice(words.lastIndex);
-          if (symbols.functions.has(name) && /^\s*\(/.test(after) && !/\bfn\s+$/.test(line.slice(0,m.index)))
-            builder.push(lineNo,m.index,name.length,0,0);
+        const words = /\\b[A-Za-z_]\\w*\\b/g;
+        let match;
+        while ((match = words.exec(line))) {
+          const name = match[0], after = line.slice(words.lastIndex);
+          if (symbols.functions.has(name) && /^\\s*\\(/.test(after) && !/\\bfn\\s+$/.test(line.slice(0, match.index)))
+            tokens.push({ line: lineNo, start: match.index, length: name.length, type: 0, modifier: 0 });
           else if (symbols.variables.has(name) || symbols.parameters.has(name))
-            builder.push(lineNo,m.index,name.length,1,0);
+            tokens.push({ line: lineNo, start: match.index, length: name.length, type: 1, modifier: 0 });
         }
+      }
+      tokens.sort((a, b) => a.line - b.line || a.start - b.start || b.modifier - a.modifier);
+      const builder = new vscode.SemanticTokensBuilder(legend);
+      let previousLine = -1, previousEnd = -1;
+      for (const token of tokens) {
+        if (token.line === previousLine && token.start < previousEnd) continue;
+        builder.push(token.line, token.start, token.length, token.type, token.modifier);
+        previousLine = token.line;
+        previousEnd = token.start + token.length;
       }
       return builder.build();
     }
