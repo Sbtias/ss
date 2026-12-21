@@ -9,6 +9,7 @@ def main():
         q=sub.add_parser(cmd); q.add_argument("file")
     c=sub.add_parser("compile"); c.add_argument("file"); c.add_argument("-o","--output")
     e=sub.add_parser("exec"); e.add_argument("file")
+    n=sub.add_parser("new_program", aliases=["new"]); n.add_argument("name"); n.add_argument("-libreria", action="store_true", dest="library")
     a=p.parse_args()
     try:
         if a.command=="run": run_source(a.file)
@@ -19,6 +20,21 @@ def main():
             out.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
             print(f"Compiled: {out}")
         elif a.command=="exec": run_bytecode(a.file)
+        elif a.command in ("new_program", "new"):
+            name=a.name
+            if not name.replace("_","").replace("-","").isalnum():
+                raise SBTError("Use only letters, numbers, '-' and '_' in the program name")
+            if a.library:
+                target=Path("libs")/(name+".ss")
+                if target.exists(): raise SBTError(f"Library already exists: {target}")
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_text(f'// {name} library\\n\\nfn hello() {{\\n    console.println("Hello from {name}!")\\n}}\\n',encoding="utf-8")
+            else:
+                target=Path(name)/"main.ss"
+                if target.exists(): raise SBTError(f"Program already exists: {target}")
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_text(f'fn main() {{\\n    console.println("Hello from {name}!")\\n}}\\n\\nmain()\\n',encoding="utf-8")
+            print(f"Created: {target}")
     except (SBTError, OSError, ValueError, TypeError) as ex:
         print(f"SBT error: {ex}",file=sys.stderr); raise SystemExit(1)
 
