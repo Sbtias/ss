@@ -188,7 +188,7 @@ class Interpreter:
         self.global_env=Env()
         self.global_env.values.update({
             "langkit": create_langkit_namespace(),
-            "console": {"println": lambda *x: print(*x)},
+            "console": {\n                "println": lambda *x: print(*x),\n                "startswith": lambda value, prefix: value.startswith(prefix)\n                    if isinstance(value, str) and isinstance(prefix, str)\n                    else (_ for _ in ()).throw(SBTError("console.startswith expects two strings"))\n            },
             "print": lambda *x: print(*x),
             "math": {"sqrt":math.sqrt,"pow":pow,"floor":math.floor,"ceil":math.ceil,"abs":abs,"pi":math.pi},
             "len":len,"str":str,"int":int,"float":float
