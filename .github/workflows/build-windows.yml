@@ -26,7 +26,7 @@ jobs:
       - name: Package VS Code extension
         working-directory: vscode-extension
         shell: pwsh
-        run: npx --yes @vscode/vsce package --out sbt-lang-1.4.0.vsix
+        run: npx --yes @vscode/vsce package --out sbt-lang-1.4.1.vsix
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Build installer
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: SBT-VSCode-Extension
-          path: vscode-extension/sbt-lang-1.4.0.vsix
+          path: vscode-extension/sbt-lang-1.4.1.vsix
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
