@@ -1,29 +1,29 @@
 [Setup]
 AppId={{9F8E0D1A-88B3-4B2E-92E1-9B71A0000001}
-AppName=SBT Lang
+AppName=SoftynScript
 AppVersion=1.8.0
 AppPublisher=Sbtias
-DefaultDirName={autopf}\SBT Lang
-DefaultGroupName=SBT Lang
+DefaultDirName={autopf}\SoftynScript
+DefaultGroupName=SoftynScript
 OutputDir=output
-OutputBaseFilename=SBT-Setup
+OutputBaseFilename=SoftynScript-Setup
 Compression=lzma
 SolidCompression=yes
 ChangesEnvironment=yes
 ArchitecturesInstallIn64BitMode=x64
 
 [Files]
-Source: "..\dist\sbt.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\vscode-extension\sbt-lang-1.8.0.vsix"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\ss.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\vscode-extension\softynscript-2.0.0.vsix"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\SBT Lang Documentation"; Filename: "https://github.com/Sbtias/ss"
+Name: "{group}\SoftynScript Documentation"; Filename: "https://github.com/Sbtias/ss"
 
 [Registry]
 Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Flags: preservestringtype
 
 [Run]
-Filename: "{cmd}"; Parameters: "/C ""{code:GetVSCodeCode}"" --install-extension ""{app}\sbt-lang-1.8.0.vsix"" --force"; Flags: runhidden waituntilterminated; StatusMsg: "Installing the SBT Lang extension in Visual Studio Code..."; Check: VSCodeCodeExists
+Filename: "{cmd}"; Parameters: "/C ""{code:GetVSCodeCode}"" --install-extension ""{app}\softynscript-2.0.0.vsix"" --force"; Flags: runhidden waituntilterminated; StatusMsg: "Installing the SoftynScript extension in Visual Studio Code..."; Check: VSCodeCodeExists
 
 [Code]
 function GetVSCodeCode(Param: String): String;
