@@ -1,6 +1,6 @@
 --include --"math!"
 
-tolet user string = "SBT Lang"
+let user: string = "SBT Lang"
 
 fn greet(name string) {
     console.println("Hello from " + name)
