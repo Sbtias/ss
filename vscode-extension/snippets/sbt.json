@@ -1,0 +1,10 @@
+{
+  "Main function": { "prefix": "main", "body": ["fn main() {", "\t$0", "}", "", "main()"] },
+  "Variable": { "prefix": "let", "body": ["tolet ${1:name} ${2:int32} = ${3:0}"] },
+  "Function": { "prefix": "fn", "body": ["fn ${1:name}(${2:value int32}) -> ${3:int32} {", "\treturn ${4:value}", "}"] },
+  "Void function": { "prefix": "fnvoid", "body": ["fn ${1:name}() {", "\t$0", "}"] },
+  "If / else": { "prefix": "if", "body": ["if ${1:condition} {", "\t$2", "} else {", "\t$0", "}"] },
+  "While": { "prefix": "while", "body": ["while ${1:condition} {", "\t$0", "}"] },
+  "Print": { "prefix": "print", "body": ["console.println(${1:value})"] },
+  "Include library": { "prefix": "include", "body": ["--include --\"${1:library}!\""] }
+}
