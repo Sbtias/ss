@@ -24,7 +24,7 @@
   "String variable": {
     "prefix": "strvar",
     "description": "Declare a string variable",
-    "body": "let ${1:name} string = \"${2:text}\""
+    "body": "let ${1:name}: string = \"${2:text}\""
   },
   "Function": {
     "prefix": "fn",
