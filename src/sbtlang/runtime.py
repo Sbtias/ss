@@ -183,12 +183,22 @@ def create_langkit_namespace():
             "rule": add_rule, "tokenize": tokenize, "build": build, "save": save}
 
 
+def console_startswith(value, prefix):
+    """Return whether a string starts with the supplied prefix."""
+    if not isinstance(value, str) or not isinstance(prefix, str):
+        raise SBTError("console.startswith expects two strings")
+    return value.startswith(prefix)
+
+
 class Interpreter:
     def __init__(self):
         self.global_env=Env()
         self.global_env.values.update({
             "langkit": create_langkit_namespace(),
-            "console": {\n                "println": lambda *x: print(*x),\n                "startswith": lambda value, prefix: value.startswith(prefix)\n                    if isinstance(value, str) and isinstance(prefix, str)\n                    else (_ for _ in ()).throw(SBTError("console.startswith expects two strings"))\n            },
+            "console": {
+                "println": lambda *x: print(*x),
+                "startswith": console_startswith
+            },
             "print": lambda *x: print(*x),
             "math": {"sqrt":math.sqrt,"pow":pow,"floor":math.floor,"ceil":math.ceil,"abs":abs,"pi":math.pi},
             "len":len,"str":str,"int":int,"float":float
