@@ -3,48 +3,108 @@ const fs = require("fs");
 const path = require("path");
 
 const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "double", "string", "bool", "void"];
-const KEYWORDS = ["let", "fn", "if", "else", "while", "return", "break", "continue", "class", "enum"];
+const KEYWORDS = ["let", "fn", "if", "else", "while", "return", "break", "continue", "class", "enum", "true", "false"];
 const BUILTINS = [
-  ["print", "Print values.", "print(${1:value})"],
-  ["len", "Get the length of a value.", "len(${1:value})"],
-  ["str", "Convert a value to a string.", "str(${1:value})"],
-  ["int", "Convert a value to an integer.", "int(${1:value})"],
-  ["float", "Convert a value to a floating-point number.", "float(${1:value})"]
+  ["print", "Print a value.", "print(\${1:value})"],
+  ["len", "Get the length of a value.", "len(\${1:value})"],
+  ["str", "Convert a value to a string.", "str(\${1:value})"],
+  ["int", "Convert a value to an integer.", "int(\${1:value})"],
+  ["float", "Convert a value to a floating-point number.", "float(\${1:value})"]
 ];
 const MEMBERS = {
   console: [
-    ["println", "Print values followed by a newline.", "println(${1:value})"],
-    ["print", "Print without adding a newline.", "print(${1:value})"],
-    ["input", "Read a line of text from the user. Returns a string.", "input(${1:prompt})"],
-    ["startswith", "Check whether a string begins with a prefix. Returns true or false.", "startswith(${1:text}, ${2:prefix})"]
+    ["println", "Print values followed by a newline.", "println(\${1:value})"],
+    ["print", "Print without adding a newline.", "print(\${1:value})"],
+    ["input", "Read a line of text. Returns a string.", "input(\${1:prompt})"],
+    ["startswith", "Check whether a string begins with a prefix.", "startswith(\${1:text}, \${2:prefix})"]
   ],
   math: [
-    ["sqrt", "Square root.", "sqrt(${1:number})"],
-    ["pow", "Raise a number to a power.", "pow(${1:base}, ${2:exponent})"],
-    ["floor", "Round down.", "floor(${1:number})"],
-    ["ceil", "Round up.", "ceil(${1:number})"],
-    ["abs", "Absolute value.", "abs(${1:number})"],
-    ["pi", "The mathematical constant π.", "pi"]
+    ["sqrt", "Square root.", "sqrt(\${1:number})"], ["pow", "Raise a number to a power.", "pow(\${1:base}, \${2:exponent})"],
+    ["floor", "Round down.", "floor(\${1:number})"], ["ceil", "Round up.", "ceil(\${1:number})"],
+    ["abs", "Absolute value.", "abs(\${1:number})"], ["pi", "The mathematical constant π.", "pi"]
   ],
   langkit: [
-    ["create", "Start a new language specification.", "create(${1:name}, ${2:.lang})"],
-    ["keyword", "Add a language keyword.", "keyword(${1:keyword})"],
-    ["type", "Add a language type.", "type(${1:typeName})"],
-    ["operator", "Add a language operator.", "operator(${1:operator})"],
-    ["rule", "Add a named regular-expression token rule.", "rule(${1:name}, ${2:pattern})"],
-    ["tokenize", "Tokenize source text using the language rules.", "tokenize(${1:source})"],
-    ["build", "Return the language specification as JSON.", "build()"],
-    ["save", "Save the language specification to a JSON file.", "save(${1:path})"]
+    ["create", "Start a language specification.", "create(\${1:name}, \${2:.lang})"],
+    ["keyword", "Add a keyword.", "keyword(\${1:keyword})"], ["type", "Add a type.", "type(\${1:typeName})"],
+    ["operator", "Add an operator.", "operator(\${1:operator})"], ["rule", "Add a token rule.", "rule(\${1:name}, \${2:pattern})"],
+    ["tokenize", "Tokenize source text.", "tokenize(\${1:source})"], ["build", "Build the language specification.", "build()"],
+    ["save", "Save the language specification.", "save(\${1:path})"]
   ]
 };
 
-function makeItem(label, detail, kind, snippet, documentation) {
+function item(label, detail, kind, insertText, documentation) {
   const result = new vscode.CompletionItem(label, kind);
   result.detail = detail;
   result.documentation = new vscode.MarkdownString(documentation || detail);
-  result.filterText = label;
-  if (snippet) result.insertText = new vscode.SnippetString(snippet);
+  if (insertText) result.insertText = new vscode.SnippetString(insertText);
+  result.sortText = label.toLowerCase();
   return result;
+}
+
+function parseDocument(document) {
+  const source = document.getText();
+  const symbols = { variables: new Map(), functions: new Map(), classes: new Map(), enums: new Map(), parameters: new Map() };
+  const classRanges = [];
+  const classRegex = /\bclass\s+([A-Za-z_]\w*)\s*\{/g;
+  let m;
+  while ((m = classRegex.exec(source))) {
+    let depth = 1, end = classRegex.lastIndex;
+    while (end < source.length && depth) {
+      if (source[end] === "{") depth++;
+      else if (source[end] === "}") depth--;
+      end++;
+    }
+    const body = source.slice(classRegex.lastIndex, Math.max(classRegex.lastIndex, end - 1));
+    const cls = { name: m[1], fields: new Map(), methods: new Map() };
+    const fieldRegex = /\blet\s+(?:(int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|([A-Za-z_]\w*)\s*:\s*(int8|int16|int32|int64|float32|float64|double|string|bool))\b/g;
+    let f;
+    while ((f = fieldRegex.exec(body))) cls.fields.set(f[2] || f[3], f[1] || f[4]);
+    const methodRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
+    let method;
+    while ((method = methodRegex.exec(body))) cls.methods.set(method[1], method[2]);
+    symbols.classes.set(cls.name, cls);
+    classRanges.push([m.index, end]);
+    classRegex.lastIndex = end;
+  }
+
+  const enumRegex = /\benum\s+([A-Za-z_]\w*)\s*\{([^}]*)\}/g;
+  while ((m = enumRegex.exec(source))) {
+    const values = m[2].split(",").map(v => v.trim()).filter(v => /^[A-Za-z_]\w*$/.test(v));
+    symbols.enums.set(m[1], values);
+  }
+
+  const variableRegex = /\blet\s+(?:(int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|([A-Za-z_]\w*)\s*:\s*(int8|int16|int32|int64|float32|float64|double|string|bool))\s*=/g;
+  while ((m = variableRegex.exec(source))) symbols.variables.set(m[2] || m[3], m[1] || m[4]);
+
+  const functionRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
+  while ((m = functionRegex.exec(source))) {
+    const args = [];
+    const paramRegex = /(?:(int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|([A-Za-z_]\w*)\s+(int8|int16|int32|int64|float32|float64|double|string|bool))/g;
+    let p;
+    while ((p = paramRegex.exec(m[2]))) args.push({ name: p[2] || p[3], type: p[1] || p[4] });
+    symbols.functions.set(m[1], args);
+    for (const arg of args) symbols.parameters.set(arg.name, arg.type);
+  }
+  return symbols;
+}
+
+function includedLibrarySymbols(document) {
+  const functions = [];
+  const included = [...document.getText().matchAll(/--include\s+--["']([^"']+)!["']/g)]
+    .map(m => m[1]).filter(n => !["math", "langkit"].includes(n));
+  for (const folder of vscode.workspace.workspaceFolders || []) {
+    const libDir = path.join(folder.uri.fsPath, "libs");
+    for (const name of included) {
+      const file = path.join(libDir, name + ".ss");
+      if (!fs.existsSync(file)) continue;
+      const source = fs.readFileSync(file, "utf8");
+      const regex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
+      let m;
+      while ((m = regex.exec(source))) functions.push(item(m[1], "Function from " + name + ".ss", vscode.CompletionItemKind.Function,
+        m[1] + "(" + [...m[2].matchAll(/(?:\b(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b)/g)].map((x,i) => "\${"+(i+1)+":"+(x[1]||x[2])+"}").join(", ") + ")"));
+    }
+  }
+  return functions;
 }
 
 function activate(context) {
@@ -54,191 +114,110 @@ function activate(context) {
       provideCompletionItems(document, position, token, completionContext) {
         const line = document.lineAt(position).text;
         const before = line.slice(0, position.character);
-        const memberMatch = before.match(/\b(console|math)\.([A-Za-z_]*)$/);
-
-        // Dot-triggered suggestions are only offered for known namespaces.
-        if (completionContext.triggerKind === vscode.CompletionTriggerKind.TriggerCharacter) {
-          const isInclude = before.includes("--include") && /--["'][^"']*$/.test(before);
-          if (!memberMatch && !isInclude) return [];
-        }
-
+        const symbols = parseDocument(document);
+        const wordRange = document.getWordRangeAtPosition(position) || new vscode.Range(position, position);
+        const memberMatch = before.match(/\b(this|[A-Za-z_]\w*)\.([A-Za-z_]\w*)?$/);
         if (memberMatch) {
-          const namespace = memberMatch[1];
-          const prefix = memberMatch[2].toLowerCase();
-          const start = position.translate(0, -prefix.length);
-          const replaceRange = new vscode.Range(start, position);
-          return MEMBERS[namespace]
-            .filter(([name]) => name.startsWith(prefix))
-            .map(([name, description, snippet]) => {
-              const result = makeItem(name, namespace + " member", vscode.CompletionItemKind.Method, snippet, description);
-              result.range = replaceRange;
-              result.sortText = "0_" + name;
-              return result;
-            });
-        }
-
-        // Complete built-in and workspace libraries after an include directive.
-        const includeMatch = before.match(/--include\s+--["']([^"']*)$/);
-        if (includeMatch) {
-          const prefix = includeMatch[1].toLowerCase();
-          const names = new Set(["math", "langkit"]);
-          for (const folder of vscode.workspace.workspaceFolders || []) {
-            const libDir = path.join(folder.uri.fsPath, "libs");
-            if (!fs.existsSync(libDir)) continue;
-            for (const entry of fs.readdirSync(libDir, { withFileTypes: true })) {
-              if (entry.isFile() && entry.name.endsWith(".ss")) names.add(entry.name.slice(0, -3));
-            }
+          const receiver = memberMatch[1], prefix = memberMatch[2] || "";
+          let members = [];
+          if (receiver === "console" || receiver === "math" || receiver === "langkit") members = MEMBERS[receiver] || [];
+          else {
+            const cls = receiver === "this"
+              ? [...symbols.classes.values()].find(c => {
+                  const lineNo = document.offsetAt(position);
+                  const start = document.getText().lastIndexOf("class " + c.name, lineNo);
+                  return start >= 0;
+                })
+              : symbols.classes.get(symbols.variables.get(receiver));
+            if (cls) members = [
+              ...[...cls.fields].map(([name, type]) => [name, "Field: " + type, name]),
+              ...[...cls.methods].map(([name, args]) => [name, "Method", name + "(" + [...args.matchAll(/([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)/g)].map((a,i)=>"\${"+(i+1)+":"+a[1]+"}").join(", ")+")"])
+            ];
           }
-          const range = new vscode.Range(position.translate(0, -includeMatch[1].length), position);
-          return [...names].filter(name => name.toLowerCase().startsWith(prefix)).sort().map(name => {
-            const item = makeItem(name, "SBT library", vscode.CompletionItemKind.Module, name + "!");
-            item.range = range;
-            return item;
+          return members.filter(x => x[0].toLowerCase().startsWith(prefix.toLowerCase())).map(x => {
+            const result = item(x[0], x[1], vscode.CompletionItemKind.Property, x[2]);
+            result.range = wordRange;
+            return result;
           });
         }
 
-        // Suggest functions declared in libraries included by this document.
-        const included = [...document.getText().matchAll(/--include\s+--["']([^"']+)!["']/g)]
-          .map(match => match[1]).filter(name => !["math", "langkit"].includes(name));
-        const libraryFunctions = [];
-        for (const folder of vscode.workspace.workspaceFolders || []) {
-          const libDir = path.join(folder.uri.fsPath, "libs");
-          for (const name of included) {
-            const file = path.join(libDir, name + ".ss");
-            if (!fs.existsSync(file)) continue;
-            const source = fs.readFileSync(file, "utf8");
-            for (const match of source.matchAll(/\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g)) {
-              const args = [...match[2].matchAll(/(?:\b(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b)/g)].map(x => x[1] || x[2]);
-              const snippet = match[1] + "(" + args.map((arg, i) => "${" + (i + 1) + ":" + arg + "}").join(", ") + ")";
-              libraryFunctions.push(makeItem(match[1], "Function from " + name + ".ss", vscode.CompletionItemKind.Function, snippet));
-            }
+        const includeMatch = before.match(/--include\s+--["']([^"']*)$/);
+        if (includeMatch) {
+          const names = new Set(["math", "langkit"]);
+          for (const folder of vscode.workspace.workspaceFolders || []) {
+            const libDir = path.join(folder.uri.fsPath, "libs");
+            if (fs.existsSync(libDir)) for (const entry of fs.readdirSync(libDir, {withFileTypes:true}))
+              if (entry.isFile() && entry.name.endsWith(".ss")) names.add(entry.name.slice(0,-3));
           }
-        }
-        if (libraryFunctions.length) {
-          const word = document.getWordRangeAtPosition(position);
-          for (const item of libraryFunctions) item.range = word || new vscode.Range(position, position);
-          return libraryFunctions;
+          const range = new vscode.Range(position.translate(0,-includeMatch[1].length),position);
+          return [...names].filter(n=>n.toLowerCase().startsWith(includeMatch[1].toLowerCase())).map(n=>{const x=item(n,"SBT library",vscode.CompletionItemKind.Module,n+"!");x.range=range;return x;});
         }
 
-        // General completions appear on explicit Ctrl+Space, not on every keystroke.
-        const word = document.getWordRangeAtPosition(position);
-        const replaceRange = word || new vscode.Range(position, position);
         const results = [];
-        for (const keyword of KEYWORDS) {
-          const result = makeItem(keyword, "SBT keyword", vscode.CompletionItemKind.Keyword);
-          result.range = replaceRange;
-          results.push(result);
+        for (const [name, type] of symbols.variables) results.push(item(name, "Variable: " + type, vscode.CompletionItemKind.Variable));
+        for (const [name, type] of symbols.parameters) results.push(item(name, "Parameter: " + type, vscode.CompletionItemKind.Variable));
+        for (const [name, args] of symbols.functions) {
+          const snippet = name + "(" + args.map((a,i)=>"\${"+(i+1)+":"+a.name+"}").join(", ") + ")";
+          results.push(item(name, "Function", vscode.CompletionItemKind.Function, snippet));
         }
-        for (const type of TYPES) {
-          const result = makeItem(type, "SBT type", vscode.CompletionItemKind.Type);
-          result.range = replaceRange;
-          results.push(result);
+        for (const [name, cls] of symbols.classes) results.push(item(name, "Class", vscode.CompletionItemKind.Class, name));
+        for (const [name, values] of symbols.enums) {
+          results.push(item(name, "Enum type", vscode.CompletionItemKind.Enum, name));
+          for (const value of values) results.push(item(name + "." + value, "Enum value", vscode.CompletionItemKind.EnumMember, name + "." + value));
         }
-        for (const [name, description, snippet] of BUILTINS) {
-          const result = makeItem(name, "Built-in function", vscode.CompletionItemKind.Function, snippet, description);
-          result.range = replaceRange;
-          results.push(result);
-        }
-        for (const namespace of Object.keys(MEMBERS)) {
-          const result = makeItem(namespace, "SBT namespace", vscode.CompletionItemKind.Module);
-          result.range = replaceRange;
-          results.push(result);
-        }
-        const fn = makeItem("fn", "Function declaration", vscode.CompletionItemKind.Snippet,
-          "fn ${1:name}(${2:param} ${3|int8,int16,int32,int64,float32,float64,double,string,bool|}) -> ${4:int32} {\n\t$0\n}");
-        fn.range = replaceRange;
-        results.push(fn);
-        const variable = makeItem("let", "Typed variable declaration", vscode.CompletionItemKind.Snippet,
-          "let ${2|int8,int16,int32,int64,float32,float64,double,string,bool|} ${1:name} = ${3:value}");
-        variable.range = replaceRange;
-        results.push(variable);
-        const classSnippet = makeItem("class", "Class declaration", vscode.CompletionItemKind.Snippet,
-          "class ${1:Name} {\n\tlet string name = \"\"\n\t$0\n}");
-        classSnippet.range = replaceRange;
-        results.push(classSnippet);
-        const enumSnippet = makeItem("enum", "Enum declaration", vscode.CompletionItemKind.Snippet,
-          "enum ${1:Name} {\n\t${2:First},\n\t${3:Second}\n}");
-        enumSnippet.range = replaceRange;
-        results.push(enumSnippet);
-        return results;
+        for (const keyword of KEYWORDS) results.push(item(keyword, "SBT keyword", vscode.CompletionItemKind.Keyword));
+        for (const type of TYPES) results.push(item(type, "SBT type", vscode.CompletionItemKind.Type));
+        for (const [name, description, snippet] of BUILTINS) results.push(item(name, "Built-in function", vscode.CompletionItemKind.Function, snippet, description));
+        for (const namespace of Object.keys(MEMBERS)) results.push(item(namespace, "SBT namespace", vscode.CompletionItemKind.Module));
+        results.push(item("let", "Typed variable declaration", vscode.CompletionItemKind.Snippet,
+          "let \${1|int8,int16,int32,int64,float32,float64,double,string,bool|} \${2:name} = \${3:0}"));
+        results.push(item("fn", "Function declaration", vscode.CompletionItemKind.Snippet,
+          "fn \${1:name}(\${2:value int32}) -> \${3:int32} {\n\t$0\n}"));
+        results.push(item("class", "Class declaration", vscode.CompletionItemKind.Snippet,
+          "class \${1:Player} {\n\tlet string name = \"Player\"\n\n\tfn describe() {\n\t\tconsole.println(this.name)\n\t}\n}"));
+        results.push(item("enum", "Enum declaration", vscode.CompletionItemKind.Snippet,
+          "enum \${1:Direction} {\n\t\${2:North},\n\t\${3:South},\n\t\${4:East},\n\t\${5:West}\n}"));
+        return results.map(x => { if (!x.range) x.range = wordRange; return x; });
       }
-    },
-    ".", '"', "'"
+    }, ".", '"', "'"
   );
 
-  const tokenTypes = ["function", "variable", "parameter", "namespace"];
-  const tokenModifiers = ["declaration", "readonly"];
-  const legend = new vscode.SemanticTokensLegend(tokenTypes, tokenModifiers);
-
+  const tokenTypes = ["function", "variable", "parameter", "namespace", "class", "enum"];
+  const legend = new vscode.SemanticTokensLegend(tokenTypes, ["declaration"]);
   const semanticProvider = {
     provideDocumentSemanticTokens(document) {
-      const source = document.getText();
-      const declaredVariables = new Set();
-      const declaredFunctions = new Set();
-      const parameters = new Set();
-      const declarationRegex = /\blet\s+(?:(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+)?([A-Za-z_]\w*)/g;
-      const functionRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
-      let match;
-      while ((match = declarationRegex.exec(source))) declaredVariables.add(match[1]);
-      while ((match = functionRegex.exec(source))) {
-        declaredFunctions.add(match[1]);
-        const params = match[2].matchAll(/(?:\b(int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|\b([A-Za-z_]\w*)\s+(int8|int16|int32|int64|float32|float64|double|string|bool)\b)/g);
-        for (const p of params) parameters.add(p[2] || p[3]);
-      }
-
+      const source = document.getText(), symbols = parseDocument(document);
       const builder = new vscode.SemanticTokensBuilder(legend);
       const lines = source.split(/\r?\n/);
-      let inBlockComment = false;
-      for (let lineNo = 0; lineNo < lines.length; lineNo++) {
-        const line = lines[lineNo];
-        let i = 0;
-        while (i < line.length) {
-          if (inBlockComment) {
-            const end = line.indexOf("*/", i);
-            if (end < 0) break;
-            inBlockComment = false;
-            i = end + 2;
-            continue;
+      for (let lineNo=0; lineNo<lines.length; lineNo++) {
+        const line=lines[lineNo];
+        const patterns = [
+          [/\bfn\s+([A-Za-z_]\w*)/g,"function"],
+          [/\bclass\s+([A-Za-z_]\w*)/g,"class"],
+          [/\benum\s+([A-Za-z_]\w*)/g,"enum"],
+          [/\blet\s+(?:(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+)?([A-Za-z_]\w*)/g,"variable"]
+        ];
+        for (const [regex,type] of patterns) {
+          let m;
+          while ((m=regex.exec(line))) {
+            const index=m.index+m[0].lastIndexOf(m[1]);
+            builder.push(lineNo,index,m[1].length,tokenTypes.indexOf(type),1);
           }
-          if (line.startsWith("/*", i)) { inBlockComment = true; i += 2; continue; }
-          if (line.startsWith("//", i)) break;
-          if (line[i] === '"') {
-            i++;
-            while (i < line.length) {
-              if (line[i] === "\\") { i += 2; continue; }
-              if (line[i] === '"') { i++; break; }
-              i++;
-            }
-            continue;
-          }
-          if (/[A-Za-z_]/.test(line[i])) {
-            const start = i++;
-            while (i < line.length && /[A-Za-z0-9_]/.test(line[i])) i++;
-            const word = line.slice(start, i);
-            const before = line.slice(0, start);
-            const after = line.slice(i);
-            let type = null;
-            let modifiers = 0;
-            if (declaredFunctions.has(word) && /\bfn\s+$/.test(before)) { type = "function"; modifiers = 1; }
-            else if (parameters.has(word) && /\bfn\b/.test(before)) { type = "parameter"; modifiers = 1; }
-            else if (declaredVariables.has(word) && /\blet\s+$/.test(before)) { type = "variable"; modifiers = 1; }
-            else if (/^(console|math)$/.test(word) && /^\s*\./.test(after)) { type = "namespace"; }
-            else if (declaredFunctions.has(word) && /^\s*\(/.test(after)) { type = "function"; }
-            else if (declaredVariables.has(word)) { type = "variable"; }
-            if (type) builder.push(lineNo, start, word.length, tokenTypes.indexOf(type), modifiers);
-            continue;
-          }
-          i++;
+        }
+        const words=/\b[A-Za-z_]\w*\b/g; let m;
+        while((m=words.exec(line))) {
+          const name=m[0], after=line.slice(words.lastIndex);
+          if (symbols.functions.has(name) && /^\s*\(/.test(after) && !/\bfn\s+$/.test(line.slice(0,m.index)))
+            builder.push(lineNo,m.index,name.length,0,0);
+          else if (symbols.variables.has(name) || symbols.parameters.has(name))
+            builder.push(lineNo,m.index,name.length,1,0);
         }
       }
       return builder.build();
     }
   };
   context.subscriptions.push(completionProvider);
-  context.subscriptions.push(vscode.languages.registerDocumentSemanticTokensProvider(
-    { language: "sbt", scheme: "file" }, semanticProvider, legend
-  ));
+  context.subscriptions.push(vscode.languages.registerDocumentSemanticTokensProvider({language:"sbt",scheme:"file"},semanticProvider,legend));
 }
-
 function deactivate() {}
 module.exports = { activate, deactivate };
