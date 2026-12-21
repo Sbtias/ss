@@ -15,16 +15,16 @@
   },
   "Typed variable": {
     "prefix": [
-      "tolet",
+      "let",
       "let"
     ],
     "description": "Declare a typed variable",
-    "body": "tolet ${1:name} ${2|int8,int16,int32,int64,uint8,uint16,uint32,uint64,float32,float64,string,bool|} = ${3:0}"
+    "body": "let ${1:name}: ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:0}"
   },
   "String variable": {
     "prefix": "strvar",
     "description": "Declare a string variable",
-    "body": "tolet ${1:name} string = \"${2:text}\""
+    "body": "let ${1:name} string = \"${2:text}\""
   },
   "Function": {
     "prefix": "fn",
@@ -115,11 +115,11 @@
   },
   "Boolean variable": {
     "prefix": "boolvar",
-    "body": "tolet ${1:enabled} bool = ${2|true,false|}"
+    "body": "let ${1:enabled}: bool = ${2|true,false|}"
   },
   "Float variable": {
     "prefix": "floatvar",
-    "body": "tolet ${1:value} float32 = ${2:0.0}"
+    "body": "let ${1:value}: float32 = ${2:0.0}"
   },
   "Return": {
     "prefix": "ret",
