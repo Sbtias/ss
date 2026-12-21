@@ -60,3 +60,8 @@ sbt run examples/hello.ss
 ```
 
 The Windows workflow builds `sbt.exe` and packages it into `SBT-Setup.exe`.
+
+
+## Building a language with langkit
+
+SBT includes the `langkit` library for describing a new language. Add `--include --"langkit!"`, call `langkit.create(name, extension)`, then add keywords, types, operators and regex token rules with `langkit.keyword`, `langkit.type`, `langkit.operator` and `langkit.rule`. `langkit.build()` returns a JSON language specification and `langkit.save(path)` writes it to disk. The VS Code extension completes built-in and project libraries after `--include`, and suggests functions from included `.ss` libraries.
