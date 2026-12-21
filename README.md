@@ -36,6 +36,7 @@ Check syntax: `sbt check hello.ss`
 - Conditions: `if condition { ... } else { ... }`
 - Loops: `while condition { ... }`
 - Output: `console.println(value)`
+- Prefix check: `console.startswith(text, prefix)` returns `true` if `text` begins with `prefix`, otherwise `false`.
 - Comments: `// line` and `/* block */`
 
 ## Libraries
