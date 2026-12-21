@@ -1,4 +1,4 @@
-name: Build Windows installer
+name: Build Windows installer and VS Code extension
 on:
   workflow_dispatch:
   pull_request:
@@ -14,17 +14,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
       - name: Install and build CLI
         shell: pwsh
         run: |
           python -m pip install .
           python -m pip install pyinstaller
           pyinstaller --onefile --name sbt --paths src build_sbt.py
+      - name: Package VS Code extension
+        working-directory: vscode-extension
+        shell: pwsh
+        run: npx --yes @vscode/vsce package --out sbt-lang-1.1.0.vsix
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Build installer
         shell: pwsh
         run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer/SBT.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SBT-VSCode-Extension
+          path: vscode-extension/sbt-lang-1.1.0.vsix
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: SBT-Windows-Installer
