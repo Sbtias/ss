@@ -1,0 +1,30 @@
+{
+  "scopeName": "source.sbt",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#includes" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#constants" },
+    { "include": "#functions" },
+    { "include": "#calls" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": { "patterns": [
+      { "name": "comment.line.double-slash.sbt", "match": "//.*$" },
+      { "name": "comment.block.sbt", "begin": "/\\*", "end": "\\*/" }
+    ]},
+    "strings": { "name": "string.quoted.double.sbt", "begin": "\"","end": "\"","patterns": [{"name":"constant.character.escape.sbt","match":"\\\\."}] },
+    "includes": { "name": "keyword.control.import.sbt", "match": "--include\\s+--" },
+    "keywords": { "name": "keyword.control.sbt", "match": "\\b(tolet|fn|if|else|while|return)\\b" },
+    "types": { "name": "storage.type.sbt", "match": "\\b(int8|int16|int32|int64|float32|float64|string|bool|void)\\b" },
+    "constants": { "name": "constant.language.sbt", "match": "\\b(true|false|null)\\b" },
+    "functions": { "name": "entity.name.function.sbt", "match": "\\bfn\\s+([A-Za-z_][A-Za-z0-9_]*)" },
+    "calls": { "name": "support.function.sbt", "match": "\\b(console\\.println|print|len|str|int|float|sqrt|pow)\\b" },
+    "numbers": { "name": "constant.numeric.sbt", "match": "\\b\\d+(\\.\\d+)?\\b" },
+    "operators": { "name": "keyword.operator.sbt", "match": "->|==|!=|<=|>=|&&|\\|\\||[+*/%=<>!-]" }
+  }
+}
