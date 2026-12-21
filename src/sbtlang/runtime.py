@@ -12,7 +12,7 @@ def lex(source):
     for m in TOKEN.finditer(source):
         s=m.group()
         if s.isspace() or s.startswith("//") or s.startswith("/*"): continue
-        if s[0] in "\""'" : out.append(("STRING", bytes(s[1:-1],"utf8").decode("unicode_escape")))
+        if s[0] in ('"', "'"): out.append(("STRING", ast.literal_eval(s)))
         elif s[0].isdigit(): out.append(("NUMBER", float(s) if "." in s else int(s)))
         elif s[0].isalpha() or s[0]=="_": out.append(("NAME",s))
         else: out.append((s,s))
