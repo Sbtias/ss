@@ -1,7 +1,7 @@
 [Setup]
 AppId={{9F8E0D1A-88B3-4B2E-92E1-9B71A0000001}
 AppName=SBT Lang
-AppVersion=1.0.0
+AppVersion=1.5.0
 AppPublisher=Sbtias
 DefaultDirName={autopf}\SBT Lang
 DefaultGroupName=SBT Lang
