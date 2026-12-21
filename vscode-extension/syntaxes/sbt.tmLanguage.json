@@ -129,7 +129,7 @@
     },
     "variable-declarations": {
       "name": "meta.variable.declaration.sbt",
-      "begin": "\\b(tolet)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "begin": "\\b(let)\\s+([A-Za-z_][A-Za-z0-9_]*)",
       "beginCaptures": {
         "1": {
           "name": "keyword.declaration.variable.sbt"
@@ -159,7 +159,7 @@
     },
     "keywords": {
       "name": "keyword.control.sbt",
-      "match": "\\b(tolet|fn|if|else|while|return|break|continue)\\b"
+      "match": "\\b(let|fn|if|else|while|return|break|continue)\\b"
     },
     "types": {
       "name": "storage.type.sbt",
