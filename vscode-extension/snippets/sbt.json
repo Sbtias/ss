@@ -18,13 +18,13 @@
       "let",
       "var"
     ],
-    "description": "Declare a typed variable",
-    "body": "let ${1:name}: ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:0}"
+    "description": "Declare a typed variable using SBT's typed-first syntax",
+    "body": "let ${1|int8,int16,int32,int64,float32,float64,double,string,bool|} ${2:name} = ${3:0}"
   },
   "String variable": {
     "prefix": "strvar",
     "description": "Declare a string variable",
-    "body": "let ${1:name}: string = \"${2:text}\""
+    "body": "let string ${1:name} = \"${2:text}\""
   },
   "Function": {
     "prefix": "fn",
@@ -119,7 +119,8 @@
   },
   "Float variable": {
     "prefix": "floatvar",
-    "body": "let ${1:value}: float32 = ${2:0.0}"
+    "description": "Declare a double-precision variable",
+    "body": "let double ${1:value} = ${2:0.0}"
   },
   "Return": {
     "prefix": "ret",
@@ -128,5 +129,30 @@
   "Comparison": {
     "prefix": "cmp",
     "body": "${1:left} ${2|==,!=,<,>,<=,>=|} ${3:right}"
+  },
+  "Class": {
+    "prefix": "class",
+    "description": "Declare a class with a field and method",
+    "body": [
+      "class ${1:Player} {",
+      "\tlet string name = \"Player\"",
+      "",
+      "\tfn describe() {",
+      "\t\tconsole.println(this.name)",
+      "\t}",
+      "}"
+    ]
+  },
+  "Enum": {
+    "prefix": "enum",
+    "description": "Declare an enumeration",
+    "body": [
+      "enum ${1:Direction} {",
+      "\t${2:North},",
+      "\t${3:South},",
+      "\t${4:East},",
+      "\t${5:West}",
+      "}"
+    ]
   }
 }
