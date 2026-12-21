@@ -4,7 +4,7 @@
       "main",
       "entry"
     ],
-    "description": "SBT program entry point",
+    "description": "SoftynScript program entry point",
     "body": [
       "fn main() {",
       "\t$0",
@@ -18,7 +18,7 @@
       "let",
       "var"
     ],
-    "description": "Declare a typed variable using SBT's typed-first syntax",
+    "description": "Declare a typed variable using SoftynScript's typed-first syntax",
     "body": "let ${1|int8,int16,int32,int64,float32,float64,double,string,bool|} ${2:name} = ${3:0}"
   },
   "String variable": {
@@ -90,7 +90,7 @@
       "include",
       "lib"
     ],
-    "description": "Import an SBT library",
+    "description": "Import an SoftynScript library",
     "body": "--include --\"${1:library}!\""
   },
   "Comment": {
