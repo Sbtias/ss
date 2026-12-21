@@ -5,13 +5,16 @@
       "include": "#comments"
     },
     {
-      "include": "#strings"
-    },
-    {
       "include": "#directives"
     },
     {
       "include": "#function-declarations"
+    },
+    {
+      "include": "#variable-declarations"
+    },
+    {
+      "include": "#strings"
     },
     {
       "include": "#keywords"
@@ -26,7 +29,7 @@
       "include": "#builtins"
     },
     {
-      "include": "#member-calls"
+      "include": "#member-names"
     },
     {
       "include": "#function-calls"
@@ -55,17 +58,6 @@
         }
       ]
     },
-    "strings": {
-      "name": "string.quoted.double.sbt",
-      "begin": "\"",
-      "end": "\"",
-      "patterns": [
-        {
-          "name": "constant.character.escape.sbt",
-          "match": "\\\\."
-        }
-      ]
-    },
     "directives": {
       "patterns": [
         {
@@ -73,29 +65,103 @@
           "match": "--include\\s+--"
         },
         {
-          "name": "entity.name.namespace.sbt",
-          "match": "[A-Za-z_][A-Za-z0-9_]*(?=!)"
+          "name": "string.quoted.double.sbt",
+          "begin": "(?<=--)\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "entity.name.namespace.sbt",
+              "match": "[A-Za-z_][A-Za-z0-9_]*(?=!)"
+            },
+            {
+              "name": "punctuation.definition.string.sbt",
+              "match": "!"
+            }
+          ]
         }
       ]
     },
     "function-declarations": {
       "name": "meta.function.sbt",
-      "begin": "\\bfn\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+      "begin": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
       "beginCaptures": {
-        "0": {
+        "1": {
           "name": "storage.type.function.sbt"
         },
-        "1": {
+        "2": {
           "name": "entity.name.function.sbt"
         }
       },
       "end": "(?=\\{)",
       "patterns": [
         {
+          "include": "#parameter-names"
+        },
+        {
           "include": "#types"
         },
         {
           "include": "#punctuation"
+        },
+        {
+          "include": "#operators"
+        }
+      ]
+    },
+    "parameter-names": {
+      "patterns": [
+        {
+          "name": "variable.parameter.sbt",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s+(?:int8|int16|int32|int64|uint8|uint16|uint32|uint64|float32|float64|string|bool|void)\\b)"
+        }
+      ]
+    },
+    "variable-declarations": {
+      "name": "meta.variable.sbt",
+      "begin": "\\b(tolet)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.declaration.variable.sbt"
+        },
+        "2": {
+          "name": "variable.other.sbt"
+        }
+      },
+      "end": "(?=$|;)",
+      "patterns": [
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#constants"
+        },
+        {
+          "include": "#operators"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.sbt",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.sbt",
+              "match": "\\\\(?:[\\\\\"nrt0]|u[0-9A-Fa-f]{4})"
+            },
+            {
+              "name": "invalid.illegal.escape.sbt",
+              "match": "\\\\."
+            }
+          ]
         }
       ]
     },
@@ -113,11 +179,19 @@
     },
     "builtins": {
       "name": "support.function.builtin.sbt",
-      "match": "\\b(console|math|print|len|str|int|float|sqrt|pow|abs|min|max|round)\\b"
+      "match": "\\b(print|len|str|int|float|sqrt|pow|abs|min|max|round)\\b(?=\\s*\\()"
     },
-    "member-calls": {
-      "name": "support.function.sbt",
-      "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\.[A-Za-z_][A-Za-z0-9_]*\\s*\\()"
+    "member-names": {
+      "patterns": [
+        {
+          "name": "support.type.sbt",
+          "match": "\\b(console|math)\\b(?=\\.)"
+        },
+        {
+          "name": "entity.name.function.member.sbt",
+          "match": "(?<=\\.)\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
+        }
+      ]
     },
     "function-calls": {
       "name": "entity.name.function.call.sbt",
