@@ -74,7 +74,7 @@ function parseDocument(document) {
 
   const variableRegex = /\blet\s+(?:(int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|([A-Za-z_]\w*)\s*:\s*(int8|int16|int32|int64|float32|float64|double|string|bool))\s*=/g;
   while ((m = variableRegex.exec(source))) symbols.variables.set(m[2] || m[3], m[1] || m[4]);
-  const objectVariableRegex = /\\blet\\s+([A-Za-z_]\\w*)\\s+([A-Za-z_]\\w*)\\s*=/g;
+  const objectVariableRegex = /\blet\s+([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*=/g;
   while ((m = objectVariableRegex.exec(source))) if (symbols.classes.has(m[1])) symbols.variables.set(m[2], m[1]);
 
   const functionRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
@@ -185,15 +185,15 @@ function activate(context) {
   const semanticProvider = {
     provideDocumentSemanticTokens(document) {
       const source = document.getText(), symbols = parseDocument(document);
-      const lines = source.split(/\\r?\\n/);
+      const lines = source.split(/\r?\n/);
       const tokens = [];
       for (let lineNo = 0; lineNo < lines.length; lineNo++) {
         const line = lines[lineNo];
         const declarations = [
-          [/\\bfn\\s+([A-Za-z_]\\w*)/g, "function"],
-          [/\\bclass\\s+([A-Za-z_]\\w*)/g, "class"],
-          [/\\benum\\s+([A-Za-z_]\\w*)/g, "enum"],
-          [/\\blet\\s+(?:(?:int8|int16|int32|int64|float32|float64|double|string|bool)\\s+)?([A-Za-z_]\\w*)/g, "variable"]
+          [/\bfn\s+([A-Za-z_]\w*)/g, "function"],
+          [/\bclass\s+([A-Za-z_]\w*)/g, "class"],
+          [/\benum\s+([A-Za-z_]\w*)/g, "enum"],
+          [/\blet\s+(?:(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+)?([A-Za-z_]\w*)/g, "variable"]
         ];
         for (const [regex, type] of declarations) {
           let match;
@@ -202,11 +202,11 @@ function activate(context) {
             tokens.push({ line: lineNo, start: index, length: match[1].length, type: tokenTypes.indexOf(type), modifier: 1 });
           }
         }
-        const words = /\\b[A-Za-z_]\\w*\\b/g;
+        const words = /\b[A-Za-z_]\w*\b/g;
         let match;
         while ((match = words.exec(line))) {
           const name = match[0], after = line.slice(words.lastIndex);
-          if (symbols.functions.has(name) && /^\\s*\\(/.test(after) && !/\\bfn\\s+$/.test(line.slice(0, match.index)))
+          if (symbols.functions.has(name) && /^\s*\(/.test(after) && !/\bfn\s+$/.test(line.slice(0, match.index)))
             tokens.push({ line: lineNo, start: match.index, length: name.length, type: 0, modifier: 0 });
           else if (symbols.variables.has(name) || symbols.parameters.has(name))
             tokens.push({ line: lineNo, start: match.index, length: name.length, type: 1, modifier: 0 });
