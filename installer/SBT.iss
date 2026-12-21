@@ -1,7 +1,7 @@
 [Setup]
 AppId={{9F8E0D1A-88B3-4B2E-92E1-9B71A0000001}
 AppName=SoftynScript
-AppVersion=1.8.0
+AppVersion=2.0.0
 AppPublisher=Sbtias
 DefaultDirName={autopf}\SoftynScript
 DefaultGroupName=SoftynScript
