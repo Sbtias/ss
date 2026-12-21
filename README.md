@@ -72,7 +72,7 @@ SBT includes the `langkit` library for describing a new language. Add `--include
 Use `console.startswith(text, prefix)` to check whether a string begins with a letter or a longer prefix. It returns a boolean, so it works directly in an `if` condition:
 
 ```ss
-let command string = "start"
+let command: string = "start"
 
 if console.startswith(command, "s") {
     console.println("The command starts with S")
