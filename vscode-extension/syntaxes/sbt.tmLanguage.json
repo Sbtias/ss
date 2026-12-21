@@ -209,11 +209,11 @@
       "patterns": [
         {
           "name": "variable.language.property.sbt",
-          "match": "(?<=\\\\bmath\\\\.)pi\\\\b"
+          "match": "(?<=math\\.)pi\\b"
         },
         {
           "name": "entity.name.function.member.sbt",
-          "match": "(?<=\\\\bconsole\\\\.)println\\\\b|(?<=\\\\bmath\\\\.)(sqrt|pow|floor|ceil|abs)\\\\b"
+          "match": "(?<=console\\.)println\\b|(?<=math\\.)(sqrt|pow|floor|ceil|abs)\\b"
         }
       ]
     }
