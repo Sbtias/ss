@@ -16,3 +16,26 @@
 ## Install
 
 Install the VSIX using Extensions → `...` → **Install from VSIX...**. Select **SBT Dark** with `Ctrl+K`, then `Ctrl+T`.
+
+
+## Library IntelliSense
+
+Type `--include --"` to discover built-in libraries (`math`, `langkit`) and `.ss` files inside the workspace `libs/` folder. Functions declared in included project libraries are also offered as completions.
+
+## Building languages with `langkit`
+
+Include the library with:
+
+```ss
+--include --"langkit!"
+
+langkit.create("Nova", ".nv")
+langkit.keyword("let")
+langkit.keyword("fn")
+langkit.type("number")
+langkit.operator("+")
+langkit.rule("identifier", "[A-Za-z_][A-Za-z0-9_]*")
+langkit.save("Nova.language.json")
+```
+
+`langkit.build()` returns the JSON specification as a string. `langkit.save(path)` writes it to a file.
