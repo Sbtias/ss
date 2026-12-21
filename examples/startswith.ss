@@ -1,4 +1,4 @@
-tolet command string = "start"
+let command: string = "start"
 
 if console.startswith(command, "s") {
     console.println("The command starts with S")
