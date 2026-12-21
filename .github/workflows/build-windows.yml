@@ -22,7 +22,7 @@ jobs:
         run: |
           python -m pip install .
           python -m pip install pyinstaller
-          pyinstaller --onefile --name sbt --paths src build_sbt.py
+          pyinstaller --onefile --name sbt --paths src --collect-submodules sbtlang --hidden-import sbtlang.runtime --hidden-import sbtlang.cli build_sbt.py
       - name: Package VS Code extension
         working-directory: vscode-extension
         shell: pwsh
