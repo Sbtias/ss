@@ -3,7 +3,7 @@ from pathlib import Path
 from .runtime import SBTError, compile_source, load_source, run_source, run_bytecode
 
 def main():
-    p=argparse.ArgumentParser(prog="sbt",description="SBT Lang interpreter and compiler")
+    p=argparse.ArgumentParser(prog="ss",description="SoftynScript interpreter and compiler")
     sub=p.add_subparsers(dest="command",required=True)
     for cmd in ("run","check"):
         q=sub.add_parser(cmd); q.add_argument("file")
@@ -36,6 +36,6 @@ def main():
                 target.write_text(f'fn main() {{\n    console.println("Hello from {name}!")\n}}\n\nmain()\n',encoding="utf-8")
             print(f"Created: {target}")
     except (SBTError, OSError, ValueError, TypeError) as ex:
-        print(f"SBT error: {ex}",file=sys.stderr); raise SystemExit(1)
+        print(f"SoftynScript error: {ex}",file=sys.stderr); raise SystemExit(1)
 
 if __name__=="__main__": main()
