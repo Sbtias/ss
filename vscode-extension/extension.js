@@ -220,7 +220,7 @@ function activate(context) {
             let type = null;
             let modifiers = 0;
             if (declaredFunctions.has(word) && /\bfn\s+$/.test(before)) { type = "function"; modifiers = 1; }
-            else if (parameters.has(word) && /\bfn\b/.test(before) && /\b(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b/.test(after)) { type = "parameter"; modifiers = 1; }
+            else if (parameters.has(word) && /\bfn\b/.test(before)) { type = "parameter"; modifiers = 1; }
             else if (declaredVariables.has(word) && /\blet\s+$/.test(before)) { type = "variable"; modifiers = 1; }
             else if (/^(console|math)$/.test(word) && /^\s*\./.test(after)) { type = "namespace"; }
             else if (declaredFunctions.has(word) && /^\s*\(/.test(after)) { type = "function"; }
