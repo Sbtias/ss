@@ -29,6 +29,7 @@ const MEMBERS = {
     ["type", "Add a language type.", "type(${1:typeName})"],
     ["operator", "Add a language operator.", "operator(${1:operator})"],
     ["rule", "Add a named regular-expression token rule.", "rule(${1:name}, ${2:pattern})"],
+    ["tokenize", "Tokenize source text using the language rules.", "tokenize(${1:source})"],
     ["build", "Return the language specification as JSON.", "build()"],
     ["save", "Save the language specification to a JSON file.", "save(${1:path})"]
   ]
