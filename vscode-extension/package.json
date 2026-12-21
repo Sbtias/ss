@@ -1,8 +1,8 @@
 {
   "name": "sbt-lang",
   "displayName": "SBT Lang",
-  "description": "SBT Lang syntax, semantic colors, classes, enums, typed variables and project-library IntelliSense.",
-  "version": "1.8.0",
+  "description": "SBT Lang IntelliSense with live variable, function, class, enum, member and library completion.",
+  "version": "1.9.0",
   "publisher": "sbtias",
   "license": "MIT",
   "engines": {
@@ -104,6 +104,12 @@
       ],
       "namespace": [
         "support.type"
+      ],
+      "class": [
+        "entity.name.type.class"
+      ],
+      "enum": [
+        "entity.name.type.enum"
       ]
     }
   },
