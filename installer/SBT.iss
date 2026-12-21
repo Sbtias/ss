@@ -1,5 +1,5 @@
 [Setup]
-AppId={{9F8E0D1A-88B3-4B2E-92E1-SBTLANG0001}
+AppId={{9F8E0D1A-88B3-4B2E-92E1-9B71A0000001}
 AppName=SBT Lang
 AppVersion=1.0.0
 AppPublisher=Sbtias
@@ -9,6 +9,7 @@ OutputDir=output
 OutputBaseFilename=SBT-Setup
 Compression=lzma
 SolidCompression=yes
+ChangesEnvironment=yes
 ArchitecturesInstallIn64BitMode=x64
 
 [Files]
