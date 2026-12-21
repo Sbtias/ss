@@ -9,8 +9,8 @@ Download **SBT-Setup.exe** from the latest GitHub Actions artifact or Releases. 
 ```ss
 --include --"math!"
 
-let age: int32 = 13
-let name: string = "SBT"
+let int16 age = 13
+let string name = "SBT"
 
 fn greet(who string) {
     console.println("Hello, " + who)
@@ -36,7 +36,7 @@ Create a library: `sbt new_program MyLibrary -libreria` (creates `libs/MyLibrary
 - Numeric types: `int8`, `int16`, `int32`, `int64`, `float32`, `float64`, and `double` (`double` is an alias for a 64-bit floating-point value).
 - Enums: `enum Direction { North, South, East, West }`, accessed with `Direction.North`.
 - Classes: define fields and methods with `class Player { let string name = "Player" fn damage(int32 amount) { this.health = this.health - amount } }`; instantiate with `let Player player = Player()` and access members with `player.name` or `player.damage(10)`.
-- Both typed-first declarations (`let int16 age = 13`) and the older `let age: int16 = 13` form are accepted.
+- Use typed-first declarations such as `let int16 age = 13` (the older `let age: int16 = 13` form is also accepted).
 - Variables: `let count: int32 = 10` (also accepts `let count int32 = 10`)
 - Types: `int8`, `int16`, `int32`, `int64`, `float32`, `float64`, `string`, `bool`
 - Functions: `fn add(a int32, b int32) -> int32 { return a + b }`
@@ -62,7 +62,7 @@ The loader checks the built-in standard library and then the project's `libs/` f
 The compiler emits portable SBT bytecode (`.sbc`). The interpreter executes both source files and bytecode. This is a bytecode compiler, not a native machine-code compiler.
 
 ## VS Code
-Install the extension in `vscode-extension/` using **Extensions → ... → Install from VSIX** after packaging it with `vsce package`.
+The Windows installer includes the `.vsix` and automatically installs it in Visual Studio Code when a supported VS Code installation is detected. If VS Code is not detected, install `sbt-lang-1.8.0.vsix` manually through **Extensions → ... → Install from VSIX**.
 
 ## Build from source
 Requires Python 3.11+:
@@ -72,7 +72,7 @@ py -m pip install -e .
 sbt run examples/hello.ss
 ```
 
-The Windows workflow builds `sbt.exe` and packages it into `SBT-Setup.exe`.
+The Windows workflow builds `sbt.exe`, packages the VS Code extension, and includes both in `SBT-Setup.exe`.
 
 
 ## Building a language with langkit
