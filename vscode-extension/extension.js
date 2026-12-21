@@ -54,7 +54,8 @@ function activate(context) {
 
         // Dot-triggered suggestions are only offered for known namespaces.
         if (completionContext.triggerKind === vscode.CompletionTriggerKind.TriggerCharacter) {
-          if (!memberMatch) return [];
+          const isInclude = /--include\\s+--["'][^"']*$/.test(before);
+          if (!memberMatch && !isInclude) return [];
         }
 
         if (memberMatch) {
@@ -150,7 +151,7 @@ function activate(context) {
         return results;
       }
     },
-    "."
+    ".", '"', "'"
   );
 
   const tokenTypes = ["function", "variable", "parameter", "namespace"];
