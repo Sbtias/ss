@@ -1,21 +1,23 @@
 {
   "name": "sbt-lang",
   "displayName": "SBT Lang",
-  "description": "Language support for SBT Lang: syntax highlighting, snippets, brackets and editor configuration for .ss files.",
-  "version": "1.2.0",
+  "description": "Complete language support for SBT Lang: syntax highlighting, SBT Dark theme, snippets and editor ergonomics.",
+  "version": "1.3.0",
   "publisher": "sbtias",
   "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Themes"
   ],
   "keywords": [
     "sbt",
     "sbt-lang",
     "language",
-    "interpreter"
+    "syntax",
+    "theme"
   ],
   "repository": {
     "type": "git",
@@ -29,6 +31,7 @@
     "language-configuration.json",
     "syntaxes/**",
     "snippets/**",
+    "themes/**",
     "README.md"
   ],
   "contributes": {
@@ -58,6 +61,30 @@
         "language": "sbt",
         "path": "./snippets/sbt.json"
       }
-    ]
+    ],
+    "themes": [
+      {
+        "label": "SBT Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/sbt-dark-color-theme.json"
+      }
+    ],
+    "configuration": {
+      "title": "SBT Lang",
+      "properties": {
+        "sbt.editor.insertSpaces": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use spaces for indentation in SBT files."
+        },
+        "sbt.editor.tabSize": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Indentation width for SBT files."
+        }
+      }
+    }
   }
 }
