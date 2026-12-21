@@ -2,7 +2,7 @@
   "name": "sbt-lang",
   "displayName": "SBT Lang",
   "description": "SBT Lang syntax, semantic colors, project-library IntelliSense and langkit language builder.",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "publisher": "sbtias",
   "license": "MIT",
   "engines": {
