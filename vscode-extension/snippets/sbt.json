@@ -1,10 +1,10 @@
 {
-  "Main function": {
+  "Program main": {
     "prefix": [
       "main",
       "entry"
     ],
-    "description": "Create the program entry point",
+    "description": "SBT program entry point",
     "body": [
       "fn main() {",
       "\t$0",
@@ -13,17 +13,22 @@
       "main()"
     ]
   },
-  "Variable": {
+  "Typed variable": {
     "prefix": [
-      "let",
-      "tolet"
+      "tolet",
+      "let"
     ],
     "description": "Declare a typed variable",
-    "body": "tolet ${1:name} ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:0}"
+    "body": "tolet ${1:name} ${2|int8,int16,int32,int64,uint8,uint16,uint32,uint64,float32,float64,string,bool|} = ${3:0}"
+  },
+  "String variable": {
+    "prefix": "strvar",
+    "description": "Declare a string variable",
+    "body": "tolet ${1:name} string = \"${2:text}\""
   },
   "Function": {
     "prefix": "fn",
-    "description": "Create a typed function",
+    "description": "Declare a typed function",
     "body": [
       "fn ${1:name}(${2:value int32}) -> ${3:int32} {",
       "\treturn ${4:value}",
@@ -32,15 +37,16 @@
   },
   "Void function": {
     "prefix": "fnvoid",
-    "description": "Create a function without a return value",
+    "description": "Declare a function without return type",
     "body": [
       "fn ${1:name}() {",
       "\t$0",
       "}"
     ]
   },
-  "If / else": {
-    "prefix": "if",
+  "If else": {
+    "prefix": "ifelse",
+    "description": "If/else block",
     "body": [
       "if ${1:condition} {",
       "\t$2",
@@ -50,7 +56,8 @@
     ]
   },
   "If": {
-    "prefix": "ifone",
+    "prefix": "if",
+    "description": "If block",
     "body": [
       "if ${1:condition} {",
       "\t$0",
@@ -59,33 +66,67 @@
   },
   "While": {
     "prefix": "while",
+    "description": "While loop",
     "body": [
       "while ${1:condition} {",
       "\t$0",
       "}"
     ]
   },
-  "Print": {
+  "Print line": {
     "prefix": [
-      "print",
-      "println"
+      "println",
+      "print"
     ],
+    "description": "Print a value to the console",
     "body": "console.println(${1:value})"
+  },
+  "Print without newline": {
+    "prefix": "printn",
+    "body": "console.print(${1:value})"
   },
   "Include library": {
     "prefix": [
       "include",
       "lib"
     ],
-    "description": "Import a project library",
+    "description": "Import an SBT library",
     "body": "--include --\"${1:library}!\""
   },
   "Comment": {
     "prefix": "comment",
     "body": "// ${1:comment}"
   },
-  "Math square root": {
+  "Block comment": {
+    "prefix": "blockcomment",
+    "body": [
+      "/*",
+      "\t${1:comment}",
+      "*/"
+    ]
+  },
+  "Square root": {
     "prefix": "sqrt",
     "body": "math.sqrt(${1:number})"
+  },
+  "Power": {
+    "prefix": "pow",
+    "body": "math.pow(${1:base}, ${2:exponent})"
+  },
+  "Boolean variable": {
+    "prefix": "boolvar",
+    "body": "tolet ${1:enabled} bool = ${2|true,false|}"
+  },
+  "Float variable": {
+    "prefix": "floatvar",
+    "body": "tolet ${1:value} float32 = ${2:0.0}"
+  },
+  "Return": {
+    "prefix": "ret",
+    "body": "return ${1:value}"
+  },
+  "Comparison": {
+    "prefix": "cmp",
+    "body": "${1:left} ${2|==,!=,<,>,<=,>=|} ${3:right}"
   }
 }
