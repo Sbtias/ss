@@ -110,7 +110,7 @@ function includedLibrarySymbols(document) {
 
 function activate(context) {
   const completionProvider = vscode.languages.registerCompletionItemProvider(
-    { language: "sbt", scheme: "file" },
+    { language: "softynscript", scheme: "file" },
     {
       provideCompletionItems(document, position, token, completionContext) {
         const line = document.lineAt(position).text;
