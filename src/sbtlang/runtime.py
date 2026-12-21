@@ -141,6 +141,35 @@ def create_langkit_namespace():
                            "types": state["types"], "operators": state["operators"],
                            "rules": state["rules"]}, ensure_ascii=False, indent=2)
 
+    def tokenize(source):
+        if not isinstance(source, str):
+            raise SBTError("langkit.tokenize expects a string")
+        tokens = []
+        position = 0
+        operators = sorted(state["operators"], key=len, reverse=True)
+        while position < len(source):
+            if source[position].isspace():
+                position += 1
+                continue
+            operator = next((op for op in operators if source.startswith(op, position)), None)
+            if operator is not None:
+                tokens.append({"type": "OPERATOR", "value": operator})
+                position += len(operator)
+                continue
+            matched = False
+            for rule in state["rules"]:
+                match = re.match(rule["pattern"], source[position:])
+                if match and match.end() > 0:
+                    value = match.group(0)
+                    kind = "KEYWORD" if rule["name"] == "identifier" and value in state["keywords"] else rule["name"]
+                    tokens.append({"type": kind, "value": value})
+                    position += len(value)
+                    matched = True
+                    break
+            if not matched:
+                raise SBTError(f"langkit tokenizer: no rule matches at position {position}")
+        return json.dumps(tokens, ensure_ascii=False)
+
     def save(filename):
         target = Path(filename)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -151,7 +180,7 @@ def create_langkit_namespace():
             "keyword": lambda value: add_unique("keywords", value),
             "type": lambda value: add_unique("types", value),
             "operator": lambda value: add_unique("operators", value),
-            "rule": add_rule, "build": build, "save": save}
+            "rule": add_rule, "tokenize": tokenize, "build": build, "save": save}
 
 
 class Interpreter:
