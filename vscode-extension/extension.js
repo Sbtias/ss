@@ -64,7 +64,7 @@ function activate(context) {
         }
 
         // Complete built-in and workspace libraries after an include directive.
-        const includeMatch = before.match(/--include\\s+--["']([^"']*)$/);
+        const includeMatch = before.match(/--include\s+--["']([^"']*)$/);
         if (includeMatch) {
           const prefix = includeMatch[1].toLowerCase();
           const names = new Set(["math", "langkit"]);
@@ -84,7 +84,7 @@ function activate(context) {
         }
 
         // Suggest functions declared in libraries included by this document.
-        const included = [...document.getText().matchAll(/--include\\s+--["']([^"']+)!["']/g)]
+        const included = [...document.getText().matchAll(/--include\s+--["']([^"']+)!["']/g)]
           .map(match => match[1]).filter(name => !["math", "langkit"].includes(name));
         const libraryFunctions = [];
         for (const folder of vscode.workspace.workspaceFolders || []) {
@@ -93,8 +93,8 @@ function activate(context) {
             const file = path.join(libDir, name + ".ss");
             if (!fs.existsSync(file)) continue;
             const source = fs.readFileSync(file, "utf8");
-            for (const match of source.matchAll(/\\bfn\\s+([A-Za-z_]\\w*)\\s*\\(([^)]*)\\)/g)) {
-              const args = [...match[2].matchAll(/\\b([A-Za-z_]\\w*)\\s+(?:int8|int16|int32|int64|float32|float64|string|bool)\\b/g)].map(x => x[1]);
+            for (const match of source.matchAll(/\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g)) {
+              const args = [...match[2].matchAll(/\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|string|bool)\b/g)].map(x => x[1]);
               const snippet = match[1] + "(" + args.map((arg, i) => "${" + (i + 1) + ":" + arg + "}").join(", ") + ")";
               libraryFunctions.push(makeItem(match[1], "Function from " + name + ".ss", vscode.CompletionItemKind.Function, snippet));
             }
