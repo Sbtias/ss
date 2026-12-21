@@ -1,10 +1,91 @@
 {
-  "Main function": { "prefix": "main", "body": ["fn main() {", "\t$0", "}", "", "main()"] },
-  "Variable": { "prefix": "let", "body": ["tolet ${1:name} ${2:int32} = ${3:0}"] },
-  "Function": { "prefix": "fn", "body": ["fn ${1:name}(${2:value int32}) -> ${3:int32} {", "\treturn ${4:value}", "}"] },
-  "Void function": { "prefix": "fnvoid", "body": ["fn ${1:name}() {", "\t$0", "}"] },
-  "If / else": { "prefix": "if", "body": ["if ${1:condition} {", "\t$2", "} else {", "\t$0", "}"] },
-  "While": { "prefix": "while", "body": ["while ${1:condition} {", "\t$0", "}"] },
-  "Print": { "prefix": "print", "body": ["console.println(${1:value})"] },
-  "Include library": { "prefix": "include", "body": ["--include --\"${1:library}!\""] }
+  "Main function": {
+    "prefix": [
+      "main",
+      "entry"
+    ],
+    "description": "Create the program entry point",
+    "body": [
+      "fn main() {",
+      "\t$0",
+      "}",
+      "",
+      "main()"
+    ]
+  },
+  "Variable": {
+    "prefix": [
+      "let",
+      "tolet"
+    ],
+    "description": "Declare a typed variable",
+    "body": "tolet ${1:name} ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:0}"
+  },
+  "Function": {
+    "prefix": "fn",
+    "description": "Create a typed function",
+    "body": [
+      "fn ${1:name}(${2:value int32}) -> ${3:int32} {",
+      "\treturn ${4:value}",
+      "}"
+    ]
+  },
+  "Void function": {
+    "prefix": "fnvoid",
+    "description": "Create a function without a return value",
+    "body": [
+      "fn ${1:name}() {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "If / else": {
+    "prefix": "if",
+    "body": [
+      "if ${1:condition} {",
+      "\t$2",
+      "} else {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "If": {
+    "prefix": "ifone",
+    "body": [
+      "if ${1:condition} {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "While": {
+    "prefix": "while",
+    "body": [
+      "while ${1:condition} {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Print": {
+    "prefix": [
+      "print",
+      "println"
+    ],
+    "body": "console.println(${1:value})"
+  },
+  "Include library": {
+    "prefix": [
+      "include",
+      "lib"
+    ],
+    "description": "Import a project library",
+    "body": "--include --\"${1:library}!\""
+  },
+  "Comment": {
+    "prefix": "comment",
+    "body": "// ${1:comment}"
+  },
+  "Math square root": {
+    "prefix": "sqrt",
+    "body": "math.sqrt(${1:number})"
+  }
 }
