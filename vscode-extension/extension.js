@@ -13,7 +13,8 @@ const BUILTINS = [
 ];
 const MEMBERS = {
   console: [
-    ["println", "Print values followed by a newline.", "println(${1:value})"]
+    ["println", "Print values followed by a newline.", "println(${1:value})"],
+    ["startswith", "Check whether a string begins with a prefix. Returns true or false.", "startswith(${1:text}, ${2:prefix})"]
   ],
   math: [
     ["sqrt", "Square root.", "sqrt(${1:number})"],
