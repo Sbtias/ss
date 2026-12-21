@@ -181,6 +181,66 @@
         "foreground": "#ffcb6b",
         "fontStyle": "bold"
       }
+    },
+    {
+      "scope": [
+        "variable.other.sbt"
+      ],
+      "settings": {
+        "foreground": "#f0c674"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function.sbt",
+        "entity.name.function.call.sbt"
+      ],
+      "settings": {
+        "foreground": "#82d9b5",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "variable.parameter.sbt"
+      ],
+      "settings": {
+        "foreground": "#ffcb6b"
+      }
+    },
+    {
+      "scope": [
+        "support.type.sbt"
+      ],
+      "settings": {
+        "foreground": "#ffcb6b",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "storage.type.function.sbt",
+        "keyword.declaration.variable.sbt"
+      ],
+      "settings": {
+        "foreground": "#c792ea",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "meta.function.declaration.sbt"
+      ],
+      "settings": {
+        "foreground": "#d8dee9"
+      }
     }
-  ]
+  ],
+  "semanticHighlighting": true,
+  "semanticTokenColors": {
+    "function": "#82d9b5",
+    "variable": "#f0c674",
+    "parameter": "#ffcb6b",
+    "namespace": "#ffcb6b"
+  }
 }
