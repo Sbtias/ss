@@ -114,7 +114,7 @@
       "patterns": [
         {
           "name": "variable.parameter.sbt",
-          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s+(?:int8|int16|int32|int64|float32|float64|string|bool)\\b)"
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\\b)"
         },
         {
           "include": "#types"
@@ -129,12 +129,15 @@
     },
     "variable-declarations": {
       "name": "meta.variable.declaration.sbt",
-      "begin": "\\b(let)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "begin": "\\b(let)\\s+(?:(int8|int16|int32|int64|float32|float64|double|string|bool)\\s+)?([A-Za-z_][A-Za-z0-9_]*)",
       "beginCaptures": {
         "1": {
           "name": "keyword.declaration.variable.sbt"
         },
         "2": {
+          "name": "storage.type.sbt"
+        },
+        "3": {
           "name": "variable.other.sbt"
         }
       },
@@ -159,11 +162,11 @@
     },
     "keywords": {
       "name": "keyword.control.sbt",
-      "match": "\\b(let|fn|if|else|while|return|break|continue)\\b"
+      "match": "\\b(let|fn|if|else|while|return|break|continue|class|enum)\\b"
     },
     "types": {
       "name": "storage.type.sbt",
-      "match": "\\b(int8|int16|int32|int64|float32|float64|string|bool|void)\\b"
+      "match": "\\b(int8|int16|int32|int64|float32|float64|double|string|bool|void)\\b"
     },
     "constants": {
       "name": "constant.language.sbt",
