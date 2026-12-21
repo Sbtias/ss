@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, math, re, sys
+import ast, json, math, re, sys
 from pathlib import Path
 
 TOKEN = re.compile(r'\s+|//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:(?:\\.)|[^\'\\])*\'|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|->|==|!=|<=|>=|&&|\|\||[{}(),;.+*/%<>=!-]')
@@ -107,7 +107,7 @@ class ReturnSignal(Exception):
     def __init__(self,value): self.value=value
 
 class Function:
-    def __init__(self,params,body,closure): self.params=params; self.body=body; self.closure=closure
+    def __init__(self,params,body,closure,ret_type=None): self.params=params; self.body=body; self.closure=closure; self.ret_type=ret_type
 
 class Interpreter:
     def __init__(self):
@@ -146,7 +146,12 @@ class Interpreter:
                 local=Env(fn.closure)
                 for (name,_),value in zip(fn.params,args): local.values[name]=value
                 try: self.exec_block(fn.body,local)
-                except ReturnSignal as r: return r.value
+                except ReturnSignal as r:
+                    result=r.value
+                    if fn.ret_type and fn.ret_type!="void": self.check_type(result,fn.ret_type)
+                    elif fn.ret_type=="void" and result is not None: raise SBTError("void function cannot return a value")
+                    return result
+                if fn.ret_type and fn.ret_type!="void": raise SBTError(f"Function must return {fn.ret_type}")
                 return None
             if callable(fn): return fn(*args)
             raise SBTError("Value is not callable")
@@ -158,7 +163,7 @@ class Interpreter:
             v=self.eval_expr(s[3],env); typ=s[2]
             if typ: self.check_type(v,typ)
             env.values[s[1]]=v
-        elif k=="fn": env.values[s[1]]=Function(s[2],s[4][1],env)
+        elif k=="fn": env.values[s[1]]=Function(s[2],s[4][1],env,s[3])
         elif k=="expr": self.eval_expr(s[1],env)
         elif k=="if":
             if self.eval_expr(s[1],env): self.exec_block(s[2][1],Env(env))
