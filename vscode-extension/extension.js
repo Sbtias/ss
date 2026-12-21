@@ -2,8 +2,8 @@ const vscode = require("vscode");
 const fs = require("fs");
 const path = require("path");
 
-const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "string", "bool", "void"];
-const KEYWORDS = ["let", "fn", "if", "else", "while", "return", "break", "continue"];
+const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "double", "string", "bool", "void"];
+const KEYWORDS = ["let", "fn", "if", "else", "while", "return", "break", "continue", "class", "enum"];
 const BUILTINS = [
   ["print", "Print values.", "print(${1:value})"],
   ["len", "Get the length of a value.", "len(${1:value})"],
@@ -108,7 +108,7 @@ function activate(context) {
             if (!fs.existsSync(file)) continue;
             const source = fs.readFileSync(file, "utf8");
             for (const match of source.matchAll(/\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g)) {
-              const args = [...match[2].matchAll(/\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|string|bool)\b/g)].map(x => x[1]);
+              const args = [...match[2].matchAll(/\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b/g)].map(x => x[1]);
               const snippet = match[1] + "(" + args.map((arg, i) => "${" + (i + 1) + ":" + arg + "}").join(", ") + ")";
               libraryFunctions.push(makeItem(match[1], "Function from " + name + ".ss", vscode.CompletionItemKind.Function, snippet));
             }
@@ -145,13 +145,21 @@ function activate(context) {
           results.push(result);
         }
         const fn = makeItem("fn", "Function declaration", vscode.CompletionItemKind.Snippet,
-          "fn ${1:name}(${2:param} ${3|int8,int16,int32,int64,float32,float64,string,bool|}) -> ${4:int32} {\n\t$0\n}");
+          "fn ${1:name}(${2:param} ${3|int8,int16,int32,int64,float32,float64,double,string,bool|}) -> ${4:int32} {\n\t$0\n}");
         fn.range = replaceRange;
         results.push(fn);
         const variable = makeItem("let", "Typed variable declaration", vscode.CompletionItemKind.Snippet,
-          "let ${1:name}: ${2|int8,int16,int32,int64,float32,float64,string,bool|} = ${3:value}");
+          "let ${2|int8,int16,int32,int64,float32,float64,double,string,bool|} ${1:name} = ${3:value}");
         variable.range = replaceRange;
         results.push(variable);
+        const classSnippet = makeItem("class", "Class declaration", vscode.CompletionItemKind.Snippet,
+          "class ${1:Name} {\\n\\tlet string name = \"\"\\n\\t$0\\n}");
+        classSnippet.range = replaceRange;
+        results.push(classSnippet);
+        const enumSnippet = makeItem("enum", "Enum declaration", vscode.CompletionItemKind.Snippet,
+          "enum ${1:Name} {\\n\\t${2:First},\\n\\t${3:Second}\\n}");
+        enumSnippet.range = replaceRange;
+        results.push(enumSnippet);
         return results;
       }
     },
@@ -174,7 +182,7 @@ function activate(context) {
       while ((match = declarationRegex.exec(source))) declaredVariables.add(match[1]);
       while ((match = functionRegex.exec(source))) {
         declaredFunctions.add(match[1]);
-        const params = match[2].matchAll(/\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|string|bool)\b/g);
+        const params = match[2].matchAll(/\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b/g);
         for (const p of params) parameters.add(p[1]);
       }
 
@@ -212,7 +220,7 @@ function activate(context) {
             let type = null;
             let modifiers = 0;
             if (declaredFunctions.has(word) && /\bfn\s+$/.test(before)) { type = "function"; modifiers = 1; }
-            else if (parameters.has(word) && /\bfn\b/.test(before) && /\b(?:int8|int16|int32|int64|float32|float64|string|bool)\b/.test(after)) { type = "parameter"; modifiers = 1; }
+            else if (parameters.has(word) && /\bfn\b/.test(before) && /\b(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b/.test(after)) { type = "parameter"; modifiers = 1; }
             else if (declaredVariables.has(word) && /\blet\s+$/.test(before)) { type = "variable"; modifiers = 1; }
             else if (/^(console|math)$/.test(word) && /^\s*\./.test(after)) { type = "namespace"; }
             else if (declaredFunctions.has(word) && /^\s*\(/.test(after)) { type = "function"; }
