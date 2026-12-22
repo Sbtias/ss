@@ -23,6 +23,8 @@ jobs:
           python -m pip install .
           python -m pip install pyinstaller
           pyinstaller --onefile --name ss --paths src --collect-submodules sbtlang --hidden-import sbtlang.runtime --hidden-import sbtlang.cli build_sbt.py
+      - name: Run language regression tests
+        run: python -m unittest discover -s tests -v
       - name: Package VS Code extension
         working-directory: vscode-extension
         shell: pwsh
