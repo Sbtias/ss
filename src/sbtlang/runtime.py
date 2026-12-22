@@ -51,7 +51,16 @@ class Parser:
                     second=self.take()[1]
                     if second in TYPES: typ=second
                     else: typ=first; n=second
-            self.take("="); e=self.expr(); self.match(";"); return ("let",n,typ,e)
+            target=("var",n)
+            while self.match("."):
+                target=("get",target,self.name())
+            self.take("="); e=self.expr(); self.match(";")
+            return ("let_property",target,e) if target[0]=="get" else ("let",n,typ,e)
+        visibility="private"
+        if self.peek()==("NAME","pv"):
+            self.take(); visibility="private"
+        elif self.peek()==("NAME","pb"):
+            self.take(); visibility="public"
         if self.peek()==("NAME","fn"):
             self.take(); n=self.name(); self.take("("); params=[]
             if self.peek()[0]!=")":
@@ -66,7 +75,7 @@ class Parser:
                     if not self.match(","): break
             self.take(")"); ret=None
             if self.match("->"): ret=self.name()
-            return ("fn",n,params,ret,self.block())
+            return ("fn",n,params,ret,self.block(),visibility)
         if self.peek()==("NAME","enum"):
             self.take(); n=self.name(); self.take("{"); members=[]
             while self.peek()[0]!="}":
@@ -191,7 +200,8 @@ class ReturnSignal(Exception):
     def __init__(self,value): self.value=value
 
 class Function:
-    def __init__(self,params,body,closure,ret_type=None): self.params=params; self.body=body; self.closure=closure; self.ret_type=ret_type
+    def __init__(self,params,body,closure,ret_type=None,visibility="private"):
+        self.params=params; self.body=body; self.closure=closure; self.ret_type=ret_type; self.visibility=visibility
 
 def create_langkit_namespace():
     """Build JSON specifications for small programming languages."""
@@ -274,13 +284,6 @@ def console_input(prompt=""):
     return input(prompt)
 
 
-def console_startswith(value, prefix):
-    """Return whether a string starts with the supplied prefix."""
-    if not isinstance(value, str) or not isinstance(prefix, str):
-        raise SBTError("console.startswith expects two strings")
-    return value.startswith(prefix)
-
-
 class RuntimeEnumMember:
     def __init__(self, enum_name, member, value):
         self.enum_name=enum_name; self.member=member; self.value=value
@@ -315,8 +318,7 @@ class Interpreter:
                 "to_game": create_game_namespace(),
                 "println": lambda *x: print(*x),
                 "print": lambda *x: print(*x, end=""),
-                "input": console_input,
-                "startswith": console_startswith
+                "input": console_input
             },
             "print": lambda *x: print(*x),
             "math": {"sqrt":math.sqrt,"pow":pow,"floor":math.floor,"ceil":math.ceil,"abs":abs,"pi":math.pi},
@@ -330,6 +332,8 @@ class Interpreter:
         if k=="get":
             obj=self.eval_expr(node[1],env); key=node[2]
             if isinstance(obj,dict) and key in obj: return obj[key]
+            if isinstance(obj,str) and key=="startswith":
+                return lambda prefix: obj.startswith(prefix)
             if isinstance(obj,SBTDictionary):
                 methods={"get":obj.get,"set":obj.set,"remove":obj.remove,"has":obj.has,"keys":obj.keys,"values":obj.values,"size":obj.size}
                 if key in methods: return methods[key]
@@ -407,7 +411,7 @@ class Interpreter:
         elif k=="enum": env.values[s[1]]={member:RuntimeEnumMember(s[1],member,value) for member,value in s[2]}
         elif k=="class":
             fields=[m for m in s[2] if m[0]=="let"]
-            methods={m[1]:Function(m[2],m[4][1],env,m[3]) for m in s[2] if m[0]=="fn"}
+            methods={m[1]:Function(m[2],m[4][1],env,m[3],m[5]) for m in s[2] if m[0]=="fn"}
             env.values[s[1]]=RuntimeClass(s[1],fields,methods,env)
         elif k=="expr": self.eval_expr(s[1],env)
         elif k=="if":
