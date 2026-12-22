@@ -1,7 +1,7 @@
 [Setup]
 AppId={{9F8E0D1A-88B3-4B2E-92E1-9B71A0000001}
 AppName=SoftynScript
-AppVersion=2.1.0
+AppVersion=2.2.0
 AppPublisher=Sbtias
 DefaultDirName={autopf}\SoftynScript
 DefaultGroupName=SoftynScript
@@ -14,7 +14,7 @@ ArchitecturesInstallIn64BitMode=x64
 
 [Files]
 Source: "..\dist\ss.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\vscode-extension\softynscript-2.1.0.vsix"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\vscode-extension\softynscript-2.2.0.vsix"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\SoftynScript Documentation"; Filename: "https://github.com/Sbtias/ss"
@@ -23,7 +23,7 @@ Name: "{group}\SoftynScript Documentation"; Filename: "https://github.com/Sbtias
 Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Flags: preservestringtype
 
 [Run]
-Filename: "{cmd}"; Parameters: "/C ""{code:GetVSCodeCode}"" --install-extension ""{app}\softynscript-2.0.0.vsix"" --force"; Flags: runhidden waituntilterminated; StatusMsg: "Installing the SoftynScript extension in Visual Studio Code..."; Check: VSCodeCodeExists
+Filename: "{cmd}"; Parameters: "/C ""{code:GetVSCodeCode}"" --install-extension ""{app}\softynscript-2.2.0.vsix"" --force"; Flags: runhidden waituntilterminated; StatusMsg: "Installing the SoftynScript extension in Visual Studio Code..."; Check: VSCodeCodeExists
 
 [Code]
 function GetVSCodeCode(Param: String): String;
