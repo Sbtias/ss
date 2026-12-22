@@ -2,7 +2,7 @@
   "name": "softynscript",
   "displayName": "SoftynScript",
   "description": "SoftynScript IntelliSense with live variable, function, class, enum, member and library completion.",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "publisher": "sbtias",
   "license": "MIT",
   "engines": {
