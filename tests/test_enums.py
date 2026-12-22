@@ -35,5 +35,37 @@ console.println(current)
         with self.assertRaises(SBTError):
             Parser('let string x = "x"\nenum Bad { VALUE: x }').parse()
 
+class TableAndFunctionTests(unittest.TestCase):
+    def run_program(self, source):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            Interpreter().run(Parser(source).parse())
+        return output.getvalue().strip()
+
+    def test_lua_style_table_properties(self):
+        output = self.run_program('''
+let player = {}
+let player.x = 2
+let player.y = 5
+console.println(player.x + player.y)
+''')
+        self.assertEqual(output, "7")
+
+    def test_string_startswith_is_a_string_method(self):
+        output = self.run_program('''
+let string player = "SoftynScript"
+console.println(player.startswith("Soft"))
+''')
+        self.assertEqual(output, "True")
+
+    def test_function_visibility_modifiers_parse(self):
+        output = self.run_program('''
+pv fn private_task() { console.println("private") }
+pb fn public_task() { console.println("public") }
+private_task()
+public_task()
+''')
+        self.assertEqual(output.splitlines(), ["private", "public"])
+
 if __name__ == "__main__":
     unittest.main()
