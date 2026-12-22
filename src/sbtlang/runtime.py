@@ -407,7 +407,17 @@ class Interpreter:
                 except ValueError: raise SBTError(f"Input value {v!r} is not a valid {typ}")
             if typ: self.check_type(v,typ)
             env.values[s[1]]=v
-        elif k=="fn": env.values[s[1]]=Function(s[2],s[4][1],env,s[3])
+        elif k=="let_property":
+            target=s[1]
+            value=self.eval_expr(s[2],env)
+            if target[0]!="get": raise SBTError("Property declaration requires an object property")
+            obj=self.eval_expr(target[1],env)
+            key=target[2]
+            if isinstance(obj,SBTDictionary): obj.data[key]=value
+            elif isinstance(obj,dict): obj[key]=value
+            elif isinstance(obj,RuntimeInstance): obj.fields[key]=value
+            else: raise SBTError("Property assignment target must be a table or object")
+        elif k=="fn": env.values[s[1]]=Function(s[2],s[4][1],env,s[3],s[5])
         elif k=="enum": env.values[s[1]]={member:RuntimeEnumMember(s[1],member,value) for member,value in s[2]}
         elif k=="class":
             fields=[m for m in s[2] if m[0]=="let"]
