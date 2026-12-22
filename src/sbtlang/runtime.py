@@ -70,7 +70,16 @@ class Parser:
         if self.peek()==("NAME","enum"):
             self.take(); n=self.name(); self.take("{"); members=[]
             while self.peek()[0]!="}":
-                members.append(self.name())
+                member=self.name()
+                value=None
+                if self.match(":"):
+                    value=self.expr()
+                    if value[0] not in ("lit",):
+                        raise SBTError("Enum values must be literal strings, numbers, or booleans")
+                    value=value[1]
+                else:
+                    value=member
+                members.append((member,value))
                 if not self.match(",") and self.peek()[0]!="}": raise SBTError("Expected ',' or '}' in enum")
             self.take("}"); return ("enum",n,members)
         if self.peek()==("NAME","class"):
@@ -273,12 +282,16 @@ def console_startswith(value, prefix):
 
 
 class RuntimeEnumMember:
-    def __init__(self, enum_name, member):
-        self.enum_name=enum_name; self.member=member
+    def __init__(self, enum_name, member, value):
+        self.enum_name=enum_name; self.member=member; self.value=value
     def __str__(self):
-        return self.enum_name + "." + self.member
+        return str(self.value)
     def __repr__(self):
-        return str(self)
+        return str(self.value)
+    def __eq__(self, other):
+        if isinstance(other, RuntimeEnumMember):
+            return self.enum_name == other.enum_name and self.member == other.member
+        return self.value == other
 
 class RuntimeClass:
     def __init__(self, name, fields, methods, closure):
@@ -391,7 +404,7 @@ class Interpreter:
             if typ: self.check_type(v,typ)
             env.values[s[1]]=v
         elif k=="fn": env.values[s[1]]=Function(s[2],s[4][1],env,s[3])
-        elif k=="enum": env.values[s[1]]={member:RuntimeEnumMember(s[1],member) for member in s[2]}
+        elif k=="enum": env.values[s[1]]={member:RuntimeEnumMember(s[1],member,value) for member,value in s[2]}
         elif k=="class":
             fields=[m for m in s[2] if m[0]=="let"]
             methods={m[1]:Function(m[2],m[4][1],env,m[3]) for m in s[2] if m[0]=="fn"}
