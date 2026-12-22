@@ -5,20 +5,20 @@ const path = require("path");
 const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "double", "string", "bool", "dict", "void"];
 const KEYWORDS = ["let", "fn", "if", "else", "while", "return", "break", "continue", "class", "enum", "true", "false"];
 const BUILTINS = [
-  ["print", "Print a value.", "print(\${1:value})"],
-  ["len", "Get the length of a value.", "len(\${1:value})"],
-  ["str", "Convert a value to a string.", "str(\${1:value})"],
-  ["int", "Convert a value to an integer.", "int(\${1:value})"],
-  ["float", "Convert a value to a floating-point number.", "float(\${1:value})"]
+  ["print", "Print a value.", "print(${1:value})"],
+  ["len", "Get the length of a value.", "len(${1:value})"],
+  ["str", "Convert a value to a string.", "str(${1:value})"],
+  ["int", "Convert a value to an integer.", "int(${1:value})"],
+  ["float", "Convert a value to a floating-point number.", "float(${1:value})"]
 ];
 const MEMBERS = {
   console: [
     ["to_app", "Desktop application API.", "to_app"],
     ["to_game", "2D game window API.", "to_game"],
-    ["println", "Print values followed by a newline.", "println(\${1:value})"],
-    ["print", "Print without adding a newline.", "print(\${1:value})"],
-    ["input", "Read a line of text. Returns a string.", "input(\${1:prompt})"],
-    ["startswith", "Check whether a string begins with a prefix.", "startswith(\${1:text}, \${2:prefix})"]
+    ["println", "Print values followed by a newline.", "println(${1:value})"],
+    ["print", "Print without adding a newline.", "print(${1:value})"],
+    ["input", "Read a line of text. Returns a string.", "input(${1:prompt})"],
+    ["startswith", "Check whether a string begins with a prefix.", "startswith(${1:text}, ${2:prefix})"]
   ],
   to_app: [
     ["new", "Create a desktop application window.", "new()"]
@@ -51,16 +51,16 @@ const MEMBERS = {
     ["size", "Return the number of entries.", "size()"]
   ],
   math: [
-    ["sqrt", "Square root.", "sqrt(\${1:number})"], ["pow", "Raise a number to a power.", "pow(\${1:base}, \${2:exponent})"],
-    ["floor", "Round down.", "floor(\${1:number})"], ["ceil", "Round up.", "ceil(\${1:number})"],
-    ["abs", "Absolute value.", "abs(\${1:number})"], ["pi", "The mathematical constant π.", "pi"]
+    ["sqrt", "Square root.", "sqrt(${1:number})"], ["pow", "Raise a number to a power.", "pow(${1:base}, ${2:exponent})"],
+    ["floor", "Round down.", "floor(${1:number})"], ["ceil", "Round up.", "ceil(${1:number})"],
+    ["abs", "Absolute value.", "abs(${1:number})"], ["pi", "The mathematical constant π.", "pi"]
   ],
   langkit: [
-    ["create", "Start a language specification.", "create(\${1:name}, \${2:.lang})"],
-    ["keyword", "Add a keyword.", "keyword(\${1:keyword})"], ["type", "Add a type.", "type(\${1:typeName})"],
-    ["operator", "Add an operator.", "operator(\${1:operator})"], ["rule", "Add a token rule.", "rule(\${1:name}, \${2:pattern})"],
-    ["tokenize", "Tokenize source text.", "tokenize(\${1:source})"], ["build", "Build the language specification.", "build()"],
-    ["save", "Save the language specification.", "save(\${1:path})"]
+    ["create", "Start a language specification.", "create(${1:name}, ${2:.lang})"],
+    ["keyword", "Add a keyword.", "keyword(${1:keyword})"], ["type", "Add a type.", "type(${1:typeName})"],
+    ["operator", "Add an operator.", "operator(${1:operator})"], ["rule", "Add a token rule.", "rule(${1:name}, ${2:pattern})"],
+    ["tokenize", "Tokenize source text.", "tokenize(${1:source})"], ["build", "Build the language specification.", "build()"],
+    ["save", "Save the language specification.", "save(${1:path})"]
   ]
 };
 
@@ -108,6 +108,11 @@ function parseDocument(document) {
   while ((m = variableRegex.exec(source))) symbols.variables.set(m[2] || m[3], m[1] || m[4]);
   const objectVariableRegex = /\blet\s+([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*=/g;
   while ((m = objectVariableRegex.exec(source))) if (symbols.classes.has(m[1])) symbols.variables.set(m[2], m[1]);
+  const apiVariableRegex = /\blet\s+(?:(?:app|game|dict)\s+)?([A-Za-z_]\w*)\s*=\s*(console\.to_app\.new|console\.to_game\.new|\{)/g;
+  while ((m = apiVariableRegex.exec(source))) {
+    const type = m[2] === "console.to_app.new" ? "app" : m[2] === "console.to_game.new" ? "game" : "dict";
+    symbols.variables.set(m[1], type);
+  }
 
   const functionRegex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
   while ((m = functionRegex.exec(source))) {
@@ -134,7 +139,7 @@ function includedLibrarySymbols(document) {
       const regex = /\bfn\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
       let m;
       while ((m = regex.exec(source))) functions.push(item(m[1], "Function from " + name + ".ss", vscode.CompletionItemKind.Function,
-        m[1] + "(" + [...m[2].matchAll(/(?:\b(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b)/g)].map((x,i) => "\${"+(i+1)+":"+(x[1]||x[2])+"}").join(", ") + ")"));
+        m[1] + "(" + [...m[2].matchAll(/(?:\b(?:int8|int16|int32|int64|float32|float64|double|string|bool)\s+([A-Za-z_]\w*)|\b([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)\b)/g)].map((x,i) => "${"+(i+1)+":"+(x[1]||x[2])+"}").join(", ") + ")"));
     }
   }
   return functions;
@@ -154,6 +159,7 @@ function activate(context) {
           const receiver = memberMatch[1], prefix = memberMatch[2] || "";
           let members = [];
           if (receiver === "console" || receiver === "math" || receiver === "langkit") members = MEMBERS[receiver] || [];
+          else if (symbols.variables.has(receiver) && MEMBERS[symbols.variables.get(receiver)]) members = MEMBERS[symbols.variables.get(receiver)];
           else {
             const offset = document.offsetAt(position);
             const cls = receiver === "this"
@@ -161,7 +167,7 @@ function activate(context) {
               : symbols.classes.get(symbols.variables.get(receiver));
             if (cls) members = [
               ...[...cls.fields].map(([name, type]) => [name, "Field: " + type, name]),
-              ...[...cls.methods].map(([name, args]) => [name, "Method", name + "(" + [...args.matchAll(/([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)/g)].map((a,i)=>"\${"+(i+1)+":"+a[1]+"}").join(", ")+")"])
+              ...[...cls.methods].map(([name, args]) => [name, "Method", name + "(" + [...args.matchAll(/([A-Za-z_]\w*)\s+(?:int8|int16|int32|int64|float32|float64|double|string|bool)/g)].map((a,i)=>"${"+(i+1)+":"+a[1]+"}").join(", ")+")"])
             ];
           }
           return members.filter(x => x[0].toLowerCase().startsWith(prefix.toLowerCase())).map(x => {
@@ -187,7 +193,7 @@ function activate(context) {
         for (const [name, type] of symbols.variables) results.push(item(name, "Variable: " + type, vscode.CompletionItemKind.Variable));
         for (const [name, type] of symbols.parameters) results.push(item(name, "Parameter: " + type, vscode.CompletionItemKind.Variable));
         for (const [name, args] of symbols.functions) {
-          const snippet = name + "(" + args.map((a,i)=>"\${"+(i+1)+":"+a.name+"}").join(", ") + ")";
+          const snippet = name + "(" + args.map((a,i)=>"${"+(i+1)+":"+a.name+"}").join(", ") + ")";
           results.push(item(name, "Function", vscode.CompletionItemKind.Function, snippet));
         }
         for (const [name, cls] of symbols.classes) results.push(item(name, "Class", vscode.CompletionItemKind.Class, name));
@@ -200,13 +206,13 @@ function activate(context) {
         for (const [name, description, snippet] of BUILTINS) results.push(item(name, "Built-in function", vscode.CompletionItemKind.Function, snippet, description));
         for (const namespace of Object.keys(MEMBERS)) results.push(item(namespace, "SBT namespace", vscode.CompletionItemKind.Module));
         results.push(item("let", "Typed variable declaration", vscode.CompletionItemKind.Snippet,
-          "let \${1|int8,int16,int32,int64,float32,float64,double,string,bool|} \${2:name} = \${3:0}"));
+          "let ${1|int8,int16,int32,int64,float32,float64,double,string,bool|} ${2:name} = ${3:0}"));
         results.push(item("fn", "Function declaration", vscode.CompletionItemKind.Snippet,
-          "fn \${1:name}(\${2:value int32}) -> \${3:int32} {\n\t$0\n}"));
+          "fn ${1:name}(${2:value int32}) -> ${3:int32} {\n\t$0\n}"));
         results.push(item("class", "Class declaration", vscode.CompletionItemKind.Snippet,
-          "class \${1:Player} {\n\tlet string name = \"Player\"\n\n\tfn describe() {\n\t\tconsole.println(this.name)\n\t}\n}"));
+          "class ${1:Player} {\n\tlet string name = \"Player\"\n\n\tfn describe() {\n\t\tconsole.println(this.name)\n\t}\n}"));
         results.push(item("enum", "Enum declaration", vscode.CompletionItemKind.Snippet,
-          "enum \${1:Direction} {\n\t\${2:North},\n\t\${3:South},\n\t\${4:East},\n\t\${5:West}\n}"));
+          "enum ${1:Direction} {\n\t${2:North},\n\t${3:South},\n\t${4:East},\n\t${5:West}\n}"));
         return results.map(x => { if (!x.range) x.range = wordRange; return x; });
       }
     }, ".", '"', "'"
