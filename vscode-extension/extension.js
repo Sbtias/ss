@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "double", "string", "bool", "dict", "void"];
-const KEYWORDS = ["let", "fn", "if", "else", "while", "return", "break", "continue", "class", "enum", "true", "false"];
+const KEYWORDS = ["let", "fn", "pv", "pb", "if", "else", "while", "return", "break", "continue", "class", "enum", "true", "false"];
 const BUILTINS = [
   ["print", "Print a value.", "print(${1:value})"],
   ["len", "Get the length of a value.", "len(${1:value})"],
@@ -18,7 +18,9 @@ const MEMBERS = {
     ["println", "Print values followed by a newline.", "println(${1:value})"],
     ["print", "Print without adding a newline.", "print(${1:value})"],
     ["input", "Read a line of text. Returns a string.", "input(${1:prompt})"],
-    ["startswith", "Check whether a string begins with a prefix.", "startswith(${1:text}, ${2:prefix})"]
+  ],
+  string: [
+    ["startswith", "Check whether this string begins with a prefix.", "startswith(${1:prefix})"]
   ],
   to_app: [
     ["new", "Create a desktop application window.", "new()"]
@@ -207,8 +209,10 @@ function activate(context) {
         for (const namespace of Object.keys(MEMBERS)) results.push(item(namespace, "SBT namespace", vscode.CompletionItemKind.Module));
         results.push(item("let", "Typed variable declaration", vscode.CompletionItemKind.Snippet,
           "let ${1|int8,int16,int32,int64,float32,float64,double,string,bool|} ${2:name} = ${3:0}"));
-        results.push(item("fn", "Function declaration", vscode.CompletionItemKind.Snippet,
-          "fn ${1:name}(${2:value int32}) -> ${3:int32} {\n\t$0\n}"));
+        results.push(item("fn", "Private function declaration (default).", vscode.CompletionItemKind.Snippet,
+          "pv fn ${1:name}(${2:value int32}) -> ${3:int32} {\n\t$0\n}"));
+        results.push(item("pb", "Public function declaration.", vscode.CompletionItemKind.Snippet,
+          "pb fn ${1:name}(${2:value int32}) -> ${3:int32} {\n\t$0\n}"));
         results.push(item("class", "Class declaration", vscode.CompletionItemKind.Snippet,
           "class ${1:Player} {\n\tlet string name = \"Player\"\n\n\tfn describe() {\n\t\tconsole.println(this.name)\n\t}\n}"));
         results.push(item("enum", "Enum declaration", vscode.CompletionItemKind.Snippet,
