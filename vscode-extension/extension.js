@@ -26,6 +26,30 @@ const MEMBERS = {
   to_game: [
     ["new", "Create a 2D game window.", "new()"]
   ],
+  app: [
+    ["title", "Set the application window title.", "title(${1:title})"],
+    ["size", "Set the application window size.", "size(${1:width}, ${2:height})"],
+    ["label", "Add a text label to the window.", "label(${1:text})"],
+    ["button", "Add a button to the window.", "button(${1:text})"],
+    ["run", "Show the application window.", "run()"]
+  ],
+  game: [
+    ["size", "Set the game canvas size.", "size(${1:width}, ${2:height})"],
+    ["background", "Set the game background color.", "background(${1:color})"],
+    ["rect", "Draw a rectangle.", "rect(${1:x}, ${2:y}, ${3:width}, ${4:height}, ${5:color})"],
+    ["circle", "Draw a circle.", "circle(${1:x}, ${2:y}, ${3:radius}, ${4:color})"],
+    ["text", "Draw text on the game canvas.", "text(${1:x}, ${2:y}, ${3:value})"],
+    ["run", "Start the game window.", "run()"]
+  ],
+  dict: [
+    ["get", "Get a value by key, optionally with a default.", "get(${1:key}, ${2:default})"],
+    ["set", "Set a key to a value.", "set(${1:key}, ${2:value})"],
+    ["remove", "Remove a key.", "remove(${1:key})"],
+    ["has", "Check whether a key exists.", "has(${1:key})"],
+    ["keys", "Return all dictionary keys.", "keys()"],
+    ["values", "Return all dictionary values.", "values()"],
+    ["size", "Return the number of entries.", "size()"]
+  ],
   math: [
     ["sqrt", "Square root.", "sqrt(\${1:number})"], ["pow", "Raise a number to a power.", "pow(\${1:base}, \${2:exponent})"],
     ["floor", "Round down.", "floor(\${1:number})"], ["ceil", "Round up.", "ceil(\${1:number})"],
