@@ -1,7 +1,7 @@
 [Setup]
 AppId={{9F8E0D1A-88B3-4B2E-92E1-9B71A0000001}
 AppName=SoftynScript
-AppVersion=2.2.0
+AppVersion=2.3.0
 AppPublisher=Sbtias
 DefaultDirName={autopf}\SoftynScript
 DefaultGroupName=SoftynScript
@@ -14,9 +14,11 @@ ArchitecturesInstallIn64BitMode=x64
 
 [Files]
 Source: "..\dist\ss.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\ss-ide.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\vscode-extension\softynscript-2.2.0.vsix"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
+Name: "{group}\SoftynScript IDE"; Filename: "{app}\ss-ide.exe"
 Name: "{group}\SoftynScript Documentation"; Filename: "https://github.com/Sbtias/ss"
 
 [Registry]
