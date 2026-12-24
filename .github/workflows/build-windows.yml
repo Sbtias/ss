@@ -22,6 +22,7 @@ jobs:
         run: |
           python -m pip install .
           python -m pip install pyinstaller
+          pyinstaller --onefile --windowed --name ss-ide --paths src --collect-submodules sbtlang --hidden-import tkinter --hidden-import tkinter.ttk ide_entry.py
           pyinstaller --onefile --name ss --paths src --collect-submodules sbtlang --hidden-import sbtlang.runtime --hidden-import sbtlang.cli build_sbt.py
       - name: Run language regression tests
         shell: pwsh
@@ -31,7 +32,7 @@ jobs:
       - name: Package VS Code extension
         working-directory: vscode-extension
         shell: pwsh
-        run: npx --yes @vscode/vsce package --out softynscript-2.2.0.vsix
+        run: npx --yes @vscode/vsce package --out softynscript-2.3.0.vsix
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Build installer
@@ -46,6 +47,11 @@ jobs:
         with:
           name: SoftynScript-Windows-Installer
           path: installer/output/SoftynScript-Setup.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoftynScript-IDE
+          path: dist/ss-ide.exe
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
