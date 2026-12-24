@@ -83,3 +83,25 @@ fn main(){
  let mut engine=match Engine::new(&source){Ok(e)=>e,Err(e)=>{eprintln!("{}:{}: {}",e.line,e.col,e.message);process::exit(1)}};
  match engine.run(){Ok(())=>if args[1]=="run"{print!("{}",engine.output);let _=io::stdout().flush();}else if args[1]=="check"{println!("Syntax OK (native Rust parser)");}else{eprintln!("Unknown command: {}",args[1]);process::exit(2)},Err(e)=>{eprintln!("{}:{}: {}",e.line,e.col,e.message);process::exit(1)}}
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn evaluates_typed_variables_and_arithmetic() {
+        let mut engine = Engine::new("let int32 count = 2 + 3; console.println(count);").unwrap();
+        engine.run().unwrap();
+        assert_eq!(engine.output, "5\n");
+    }
+    #[test]
+    fn rejects_missing_semicolon() {
+        let mut engine = Engine::new("let value = 42").unwrap();
+        assert!(engine.run().is_err());
+    }
+    #[test]
+    fn concatenates_strings_and_values() {
+        let mut engine = Engine::new('let string name = "Softyn"; console.println("Hello " + name);').unwrap();
+        engine.run().unwrap();
+        assert_eq!(engine.output, "Hello Softyn\n");
+    }
+}

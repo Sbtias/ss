@@ -2,7 +2,7 @@
   <DockPanel>
     <Border DockPanel.Dock="Top" Background="#171E29" Padding="12"><DockPanel><TextBlock Text="SOFTYNSCRIPT" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Open" Click="Open_Click" Margin="4,0" Padding="14,6"/><Button Content="Save" Click="Save_Click" Margin="4,0" Padding="14,6"/><Button Content="Check" Click="Check_Click" Margin="4,0" Padding="14,6"/><Button Content="Run  F5" Click="Run_Click" Margin="4,0" Padding="14,6" Background="#276749" Foreground="White"/></StackPanel></DockPanel></Border>
     <Border DockPanel.Dock="Bottom" Background="#171E29" Padding="8"><TextBlock x:Name="StatusText" Text="Ready | Native Rust runtime" /></Border>
-    <Grid Margin="12"><Grid.RowDefinitions><RowDefinition Height="3*"/><RowDefinition Height="8"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Grid Margin="12"><Grid.RowDefinitions><RowDefinition Height="3*"/><RowDefinition Height="120"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <TextBox x:Name="Editor" Grid.Row="0" AcceptsReturn="True" AcceptsTab="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Code" FontSize="15" Background="#0B0F15" Foreground="#D6E2F0" BorderBrush="#303B4B" Padding="14" Text="console.println(&quot;Hello from native SoftynScript!&quot;);&#10;"/>
       <TextBox x:Name="Output" Grid.Row="1" Margin="0,8,0,0" IsReadOnly="True" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Code" Background="#080B10" Foreground="#A8D5A2" BorderBrush="#303B4B" Padding="10" MinHeight="110"/>
     </Grid>

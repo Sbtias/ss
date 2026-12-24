@@ -22,14 +22,23 @@ jobs:
           name: SoftynScript-Native-CLI-Windows
           path: native/target/release/ss.exe
   wpf:
+    needs: rust
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Download native CLI
+        uses: actions/download-artifact@v4
+        with:
+          name: SoftynScript-Native-CLI-Windows
+          path: native/target/release
       - name: Build WPF IDE
         run: dotnet publish ide/SoftynScript.IDE/SoftynScript.IDE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+      - name: Bundle native CLI with IDE
+        shell: pwsh
+        run: Copy-Item native/target/release/ss.exe ide/SoftynScript.IDE/bin/Release/net8.0-windows/win-x64/publish/ss.exe
       - uses: actions/upload-artifact@v4
         with:
           name: SoftynScript-Studio-Windows
