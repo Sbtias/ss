@@ -40,6 +40,9 @@ class Parser:
             b.append(self.statement())
         self.take("}"); return ("block",b)
     def statement(self):
+        if self.peek()==("NAME","use"):
+            self.take(); module=self.take("STRING")[1]; self.take(";")
+            return ("use",module)
         if self.peek()==("NAME","let"):
             self.take(); first=self.name(); typ=None
             if first in TYPES:
@@ -397,6 +400,7 @@ class Interpreter:
     def exec_stmt(self,s,env):
         k=s[0]
         if k=="program" or k=="block": self.exec_block(s[1],env)
+        elif k=="use": pass
         elif k=="let":
             v=self.eval_expr(s[3],env); typ=s[2]
             if typ and isinstance(v,str) and typ in ("int8","int16","int32","int64"):
