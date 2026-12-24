@@ -150,6 +150,7 @@ class SoftynScriptIDE:
             return "break"
         self.editor.delete("1.0", "end")
         self.editor.insert("1.0", 'use "math";\n\nfn main() {\n    console.println(math.sqrt(81));\n}\n\nmain();\n')
+        self.editor.edit_modified(False)
         self.path = None
         self.dirty = False
         self._set_title()
@@ -166,6 +167,7 @@ class SoftynScriptIDE:
         self.path = Path(filename)
         self.editor.delete("1.0", "end")
         self.editor.insert("1.0", self.path.read_text(encoding="utf-8"))
+        self.editor.edit_modified(False)
         self.dirty = False
         self._set_title()
         self.status.set("Opened " + str(self.path))
@@ -331,9 +333,22 @@ class SoftynScriptIDE:
         words.update(re.findall(r"\bfn\s+([A-Za-z_]\w*)", source))
         words.update(re.findall(r"\blet\s+(?:\w+\s+)?([A-Za-z_]\w*)\s*(?:=|:)", source))
         before = self.editor.get("insert linestart", "insert")
+        use_match = re.search(r'\buse\s+["\']([^"\']*)$', before)
+        if use_match:
+            names = {"math", "langkit"}
+            if self.path:
+                lib_dir = self.path.parent / "libs"
+                if lib_dir.exists():
+                    names.update(p.stem for p in lib_dir.glob("*.ss"))
+            return sorted(n for n in names if n.lower().startswith(use_match.group(1).lower()))
         member = re.search(r"\b(console|math|langkit|app|game|dict|string)\.([A-Za-z_]\w*)?$", before)
         if member:
             words = set(MEMBERS.get(member.group(1), []))
+        else:
+            if re.search(r"\blet\s+(?:app\s+)?[A-Za-z_]\w*\s*=\s*console\.to_app\.new", source):
+                words.update(MEMBERS["app"])
+            if re.search(r"\blet\s+(?:game\s+)?[A-Za-z_]\w*\s*=\s*console\.to_game\.new", source):
+                words.update(MEMBERS["game"])
         prefix = self._prefix()
         return sorted(w for w in words if w.lower().startswith(prefix.lower()) and w != prefix)
 
