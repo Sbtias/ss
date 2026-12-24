@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "softynscript"
-version = "2.2.0"
+version = "2.3.0"
 description = "SoftynScript interpreter and bytecode compiler"
 requires-python = ">=3.11"
 dependencies = []
 
 [project.scripts]
 ss = "sbtlang.cli:main"
+ss-ide = "sbtlang.ide:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
