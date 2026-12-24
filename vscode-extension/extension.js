@@ -130,7 +130,7 @@ function parseDocument(document) {
 
 function includedLibrarySymbols(document) {
   const functions = [];
-  const included = [...document.getText().matchAll(/--include\s+--["']([^"']+)!["']/g)]
+  const included = [...document.getText().matchAll(/\buse\s+["\']([^"\']+)["\'];/g)]
     .map(m => m[1]).filter(n => !["math", "langkit"].includes(n));
   for (const folder of vscode.workspace.workspaceFolders || []) {
     const libDir = path.join(folder.uri.fsPath, "libs");
