@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const TYPES = ["int8", "int16", "int32", "int64", "float32", "float64", "double", "string", "bool", "dict", "void"];
-const KEYWORDS = ["let", "fn", "pv", "pb", "if", "else", "while", "return", "break", "continue", "class", "enum", "true", "false"];
+const KEYWORDS = ["let", "fn", "pv", "pb", "if", "else", "while", "return", "break", "continue", "class", "enum", "use", "true", "false"];
 const BUILTINS = [
   ["print", "Print a value.", "print(${1:value})"],
   ["len", "Get the length of a value.", "len(${1:value})"],
@@ -179,16 +179,16 @@ function activate(context) {
           });
         }
 
-        const includeMatch = before.match(/--include\s+--["']([^"']*)$/);
-        if (includeMatch) {
+        const useMatch = before.match(/\buse\s+["']([^"']*)$/);
+        if (useMatch) {
           const names = new Set(["math", "langkit"]);
           for (const folder of vscode.workspace.workspaceFolders || []) {
             const libDir = path.join(folder.uri.fsPath, "libs");
             if (fs.existsSync(libDir)) for (const entry of fs.readdirSync(libDir, {withFileTypes:true}))
               if (entry.isFile() && entry.name.endsWith(".ss")) names.add(entry.name.slice(0,-3));
           }
-          const range = new vscode.Range(position.translate(0,-includeMatch[1].length),position);
-          return [...names].filter(n=>n.toLowerCase().startsWith(includeMatch[1].toLowerCase())).map(n=>{const x=item(n,"SBT library",vscode.CompletionItemKind.Module,n+"!");x.range=range;return x;});
+          const range = new vscode.Range(position.translate(0,-useMatch[1].length),position);
+          return [...names].filter(n=>n.toLowerCase().startsWith(useMatch[1].toLowerCase())).map(n=>{const x=item(n,"SBT library",vscode.CompletionItemKind.Module,n+'";');x.range=range;return x;});
         }
 
         const results = [];
