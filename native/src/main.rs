@@ -100,7 +100,7 @@ mod tests {
     }
     #[test]
     fn concatenates_strings_and_values() {
-        let mut engine = Engine::new('let string name = "Softyn"; console.println("Hello " + name);').unwrap();
+        let mut engine = Engine::new("let string name = \"Softyn\"; console.println(\"Hello \" + name);").unwrap();
         engine.run().unwrap();
         assert_eq!(engine.output, "Hello Softyn\n");
     }
