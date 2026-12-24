@@ -795,7 +795,7 @@ impl Engine {
     fn new() -> Self {
         let globals = Environment::new(None);
         let langkit = Rc::new(RefCell::new(LangkitState::default()));
-        let mut engine = Self { globals: globals.clone(), output: String::new(), langkit: langkit.clone() };
+        let engine = Self { globals: globals.clone(), output: String::new(), langkit: langkit.clone() };
 
         let mut math = vec![
             ("sqrt".into(), Value::Builtin(Builtin::MathSqrt)),
@@ -920,7 +920,7 @@ impl Engine {
                     }
                 }
                 env_define(&env, name.clone(), Value::Class(Rc::new(ClassValue {
-                    name: name.clone(), fields, methods, closure: env,
+                    name: name.clone(), fields, methods, closure: env.clone(),
                 })));
                 Ok(Flow::Normal)
             }
