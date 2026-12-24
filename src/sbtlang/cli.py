@@ -32,12 +32,12 @@ def main():
                 target=Path("libs")/(name+".ss")
                 if target.exists(): raise SBTError(f"Library already exists: {target}")
                 target.parent.mkdir(parents=True,exist_ok=True)
-                target.write_text(f'// {name} library\n\nfn hello() {{\n    console.println("Hello from {name}!")\n}}\n',encoding="utf-8")
+                target.write_text(f'// {name} library\n\nfn hello() {{\n    console.println("Hello from {name}!");\n}}\n',encoding="utf-8")
             else:
                 target=Path(name)/"main.ss"
                 if target.exists(): raise SBTError(f"Program already exists: {target}")
                 target.parent.mkdir(parents=True,exist_ok=True)
-                target.write_text(f'fn main() {{\n    console.println("Hello from {name}!")\n}}\n\nmain()\n',encoding="utf-8")
+                target.write_text(f'fn main() {{\n    console.println("Hello from {name}!");\n}}\n\nmain();\n',encoding="utf-8")
             print(f"Created: {target}")
     except (SBTError, OSError, ValueError, TypeError) as ex:
         print(f"SoftynScript error: {ex}",file=sys.stderr); raise SystemExit(1)
