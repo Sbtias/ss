@@ -65,20 +65,16 @@
       "patterns": [
         {
           "name": "keyword.control.import.softynscript",
-          "match": "--include\\s+--"
+          "match": "\\\\buse\\\\b"
         },
         {
           "name": "string.quoted.double.softynscript",
-          "begin": "--include\\s+--\"",
-          "end": "\"",
+          "begin": "\\\\buse\\\\s+\\\"",
+          "end": "\\\"",
           "patterns": [
             {
               "name": "entity.name.namespace.softynscript",
-              "match": "[A-Za-z_][A-Za-z0-9_]*(?=!)"
-            },
-            {
-              "name": "punctuation.definition.string.softynscript",
-              "match": "!"
+              "match": "[A-Za-z_][A-Za-z0-9_]*"
             }
           ]
         }
@@ -162,7 +158,7 @@
     },
     "keywords": {
       "name": "keyword.control.softynscript",
-      "match": "\\b(let|fn|if|else|while|return|break|continue|class|enum)\\b"
+      "match": "\\\\b(let|fn|pv|pb|if|else|while|return|break|continue|class|enum|use)\\\\b"
     },
     "types": {
       "name": "storage.type.softynscript",
