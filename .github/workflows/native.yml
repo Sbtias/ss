@@ -1,0 +1,36 @@
+name: Native Rust runtime and WPF IDE
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  rust:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test native runtime
+        working-directory: native
+        run: cargo test
+      - name: Build native CLI
+        working-directory: native
+        run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoftynScript-Native-CLI-Windows
+          path: native/target/release/ss.exe
+  wpf:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build WPF IDE
+        run: dotnet publish ide/SoftynScript.IDE/SoftynScript.IDE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoftynScript-Studio-Windows
+          path: ide/SoftynScript.IDE/bin/Release/net8.0-windows/win-x64/publish/

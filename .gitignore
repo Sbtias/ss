@@ -1,7 +1,10 @@
 __pycache__/
 *.py[cod]
 *.sbc
-build/
 dist/
-*.spec
-.vscode/
+build/
+*.egg-info/
+native/target/
+ide/**/bin/
+ide/**/obj/
+*.vsix

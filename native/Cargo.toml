@@ -1,0 +1,9 @@
+[package]
+name = "softynscript"
+version = "3.0.0"
+edition = "2021"
+description = "Native Rust runtime and CLI for SoftynScript"
+
+[[bin]]
+name = "ss"
+path = "src/main.rs"
