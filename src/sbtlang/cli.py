@@ -9,10 +9,14 @@ def main():
         q=sub.add_parser(cmd); q.add_argument("file")
     c=sub.add_parser("compile"); c.add_argument("file"); c.add_argument("-o","--output")
     e=sub.add_parser("exec"); e.add_argument("file")
+    sub.add_parser("ide", help="Open the SoftynScript desktop IDE")
     n=sub.add_parser("new_program", aliases=["new"]); n.add_argument("name"); n.add_argument("-libreria", action="store_true", dest="library")
     a=p.parse_args()
     try:
-        if a.command=="run": run_source(a.file)
+        if a.command=="ide":
+            from .ide import main as ide_main
+            ide_main()
+        elif a.command=="run": run_source(a.file)
         elif a.command=="check":
             compile_source(load_source(a.file)); print("Syntax OK")
         elif a.command=="compile":
