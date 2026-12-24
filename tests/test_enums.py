@@ -70,8 +70,8 @@ console.println(player.startswith("Soft"));
         output = self.run_program('''
 pv fn private_task() { console.println("private"); }
 pb fn public_task() { console.println("public"); }
-private_task()
-public_task()
+private_task();
+public_task();
 ''')
         self.assertEqual(output.splitlines(), ["private", "public"])
 
