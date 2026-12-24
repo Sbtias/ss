@@ -70,7 +70,7 @@ fn cli_resolves_project_local_modules() {
     )
     .unwrap();
     let source = root.join("main.ss");
-    fs::write(&source, "use \"greetings\"; greet(\"Softyn\");").unwrap();
+    fs::write(&source, "use \"greetings\";\\ngreet(\"Softyn\");").unwrap();
 
     let output = Command::new(env!("CARGO_BIN_EXE_ss"))
         .arg("run")
