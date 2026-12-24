@@ -24,6 +24,11 @@ jobs:
           python -m pip install pyinstaller
           pyinstaller --onefile --windowed --name ss-ide --paths src --collect-submodules sbtlang --hidden-import tkinter --hidden-import tkinter.ttk ide_entry.py
           pyinstaller --onefile --name ss --paths src --collect-submodules sbtlang --hidden-import sbtlang.runtime --hidden-import sbtlang.cli build_sbt.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoftynScript-IDE-Executable
+          path: dist/ss-ide.exe
+          if-no-files-found: error
       - name: Run language regression tests
         shell: pwsh
         run: |
@@ -47,11 +52,6 @@ jobs:
         with:
           name: SoftynScript-Windows-Installer
           path: installer/output/SoftynScript-Setup.exe
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SoftynScript-IDE
-          path: dist/ss-ide.exe
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
