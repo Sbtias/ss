@@ -59,7 +59,7 @@ console.println(player.startswith("Soft"));
         self.assertEqual(output, "True")
 
     def test_use_builtin_module_syntax(self):
-        output = self.run_program('use "math";\\nconsole.println(math.sqrt(81));')
+        output = self.run_program('use "math";\nconsole.println(math.sqrt(81));')
         self.assertEqual(output, "9.0")
 
     def test_semicolon_is_required(self):
@@ -68,8 +68,8 @@ console.println(player.startswith("Soft"));
 
     def test_function_visibility_modifiers_parse(self):
         output = self.run_program('''
-pv fn private_task(); { console.println("private"); }
-pb fn public_task(); { console.println("public"); }
+pv fn private_task() { console.println("private"); }
+pb fn public_task() { console.println("public"); }
 private_task()
 public_task()
 ''')
