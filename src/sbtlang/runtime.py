@@ -54,7 +54,7 @@ class Parser:
             target=("var",n)
             while self.match("."):
                 target=("get",target,self.name())
-            self.take("="); e=self.expr(); self.match(";")
+            self.take("="); e=self.expr(); self.take(";")
             return ("let_property",target,e) if target[0]=="get" else ("let",n,typ,e)
         visibility="private"
         if self.peek()==("NAME","pv"):
@@ -106,9 +106,9 @@ class Parser:
         if self.peek()==("NAME","while"):
             self.take(); cond=self.expr(); return ("while",cond,self.block())
         if self.peek()==("NAME","return"):
-            self.take(); e=None if self.peek()[0] in (";","}") else self.expr(); self.match(";"); return ("return",e)
+            self.take(); e=None if self.peek()[0] in (";","}") else self.expr(); self.take(";"); return ("return",e)
         if self.peek()[0]=="{": return self.block()
-        e=self.expr(); self.match(";"); return ("expr",e)
+        e=self.expr(); self.take(";"); return ("expr",e)
     PRE={ "=":1,"||":2,"&&":3,"==":4,"!=":4,"<":5,">":5,"<=":5,">=":5,"+":6,"-":6,"*":7,"/":7,"%":7}
     def expr(self,minp=0):
         t=self.take()
@@ -459,15 +459,20 @@ def load_source(path, seen=None):
     seen.add(path)
     if not path.exists(): raise SBTError(f"File not found: {path}")
     src=path.read_text(encoding="utf-8"); pieces=[]
-    for line in src.splitlines():
-        m=re.match(r'^\s*--include\s+--["\']([^"\']+)!["\']\s*$',line)
-        if m:
+    for line_number,line in enumerate(src.splitlines(),1):
+        stripped=line.strip()
+        if stripped.startswith("use "):
+            m=re.fullmatch(r'use\s+["\']([^"\']+)["\']\s*;',stripped)
+            if not m:
+                raise SBTError(f"Invalid import on line {line_number}. Use: use 'module';")
             lib=m.group(1)
             if lib in ("math", "langkit"): continue
             candidates=[path.parent/"libs"/(lib+".ss"),Path.cwd()/"libs"/(lib+".ss")]
             found=next((p for p in candidates if p.exists()),None)
             if not found: raise SBTError(f"Library '{lib}' not found. Add libs/{lib}.ss")
             pieces.append(load_source(found,seen))
+        elif stripped.startswith("--include"):
+            raise SBTError(f"Old --include syntax is no longer supported (line {line_number}). Use: use 'module';")
         else: pieces.append(line)
     return "\n".join(pieces)
 
