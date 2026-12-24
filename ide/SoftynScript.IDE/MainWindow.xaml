@@ -176,9 +176,7 @@
                                                LineNumbersForeground="#536780"
                                                Padding="10,12" WordWrap="False"
                                                HorizontalScrollBarVisibility="Auto"
-                                               VerticalScrollBarVisibility="Auto"
-                                               Options.ShowSpaces="False"
-                                               Options.ShowTabs="False"/>
+                                               VerticalScrollBarVisibility="Auto"/>
                     </DockPanel>
                 </Border>
 
