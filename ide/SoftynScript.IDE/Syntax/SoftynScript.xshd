@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="SoftynScript" extensions=".ss" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition">
+  <Color name="Comment" foreground="#6A8759" fontStyle="italic" />
+  <Color name="String" foreground="#CE9178" />
+  <Color name="Number" foreground="#B5CEA8" />
+  <Color name="Keyword" foreground="#C586C0" fontWeight="bold" />
+  <Color name="Type" foreground="#4EC9B0" />
+  <Color name="Function" foreground="#DCDCAA" />
+  <Color name="Operator" foreground="#D4D4D4" />
+  <RuleSet>
+    <Span color="Comment" begin="//" />
+    <Span color="Comment" begin="/\*" end="\*/" />
+    <Span color="String" begin="&quot;" end="&quot;" escapeCharacter="\" />
+    <Span color="String" begin="'" end="'" escapeCharacter="\" />
+    <Rule color="Number">\b[0-9]+(\.[0-9]+)?\b</Rule>
+    <Rule color="Function">\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\()</Rule>
+    <Rule color="Operator">(\+|-|\*|/|%|==|!=|&lt;=|&gt;=|&lt;|&gt;|=|!|&amp;&amp;|\|\|)</Rule>
+    <Keywords color="Keyword">
+      <Word>let</Word><Word>fn</Word><Word>pv</Word><Word>pb</Word>
+      <Word>if</Word><Word>else</Word><Word>while</Word><Word>return</Word>
+      <Word>break</Word><Word>continue</Word><Word>class</Word><Word>enum</Word>
+      <Word>use</Word><Word>true</Word><Word>false</Word><Word>this</Word>
+    </Keywords>
+    <Keywords color="Type">
+      <Word>int8</Word><Word>int16</Word><Word>int32</Word><Word>int64</Word>
+      <Word>float32</Word><Word>float64</Word><Word>double</Word>
+      <Word>string</Word><Word>bool</Word><Word>dict</Word><Word>void</Word>
+    </Keywords>
+  </RuleSet>
+</SyntaxDefinition>

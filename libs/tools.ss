@@ -1,4 +1,5 @@
-// Example project library. Include with: --include --"tools!"
+// Example project library.
+
 fn welcome(name string) {
-    console.println("Welcome, " + name)
+    console.println("Welcome, " + name);
 }

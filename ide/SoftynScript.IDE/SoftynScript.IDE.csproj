@@ -7,5 +7,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>SoftynScript.IDE</AssemblyName>
     <RootNamespace>SoftynScript.IDE</RootNamespace>
+    <Version>3.0.0</Version>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <None Update="Syntax\SoftynScript.xshd" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
