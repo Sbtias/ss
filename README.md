@@ -1,139 +1,205 @@
-# SoftynScript
+# SoftynScript 2.3.0
 
-SoftynScript is a small, brace-based programming language with its own interpreter and bytecode compiler.
+SoftynScript is a small brace-based programming language with an interpreter, portable bytecode compiler, VS Code IntelliSense and a standalone desktop IDE.
 
-## Install (Windows)
-Download **SoftynScript-Setup.exe** from the latest GitHub Actions artifact or Releases. The installer adds `sbt` to PATH.
+## Install on Windows
+
+Download the latest SoftynScript-Setup.exe from the GitHub Actions artifacts. The installer includes the ss command, the SoftynScript IDE and the VS Code extension.
 
 ## Quick start
-```ss
---include --"math!"
 
-let int16 age = 13
-let string name = "SBT"
+Every simple statement ends with a semicolon. Function, class, enum and control-flow blocks close with } and do not need a semicolon after the block.
+
+~~~ss
+use "math";
+
+let int32 age = 13;
+let string name = "SBT";
 
 fn greet(who string) {
-    console.println("Hello, " + who)
+    console.println("Hello, " + who);
 }
 
 fn main() {
-    greet(name)
-    console.println(math.sqrt(81))
+    greet(name);
+    console.println(math.sqrt(81));
 }
 
-main()
-```
+main();
+~~~
 
-Run source: `ss run hello.ss`  
-Compile bytecode: `ss compile hello.ss -o hello.sbc`  
-Run bytecode: `ss exec hello.sbc`  
-Check syntax: `ss check hello.ss`
-Create a project: `ss new_program MyProgram`
-Create a library: `ss new_program MyLibrary -libreria` (creates `libs/MyLibrary.ss`)
+## Commands
+
+~~~powershell
+ss run main.ss
+ss check main.ss
+ss compile main.ss -o main.sbc
+ss exec main.sbc
+ss ide
+ss new_program MyProgram
+ss new_program MyLibrary -libreria
+~~~
+
+- run: execute source code.
+- check: parse and validate source code without running it.
+- compile: compile to portable JSON bytecode (.sbc).
+- exec: execute compiled bytecode.
+- ide: open the desktop IDE.
+- new_program: create a starter program or a library.
+
+## Imports
+
+Import built-in modules or project libraries with use:
+
+~~~ss
+use "math";
+use "langkit";
+use "tools";
+~~~
+
+Project libraries are stored in libs/. For example, use "tools"; loads libs/tools.ss. Imports are written on their own line and must end in a semicolon. The old --include --"name!" syntax is no longer supported.
+
+## Statements and semicolons
+
+A semicolon is required after variable declarations, assignments, function calls, expression statements and return statements.
+
+~~~ss
+let int32 score = 10;
+let string playerName = "Alex";
+score = score + 5;
+console.println(playerName);
+return score;
+~~~
+
+Block statements do not need a trailing semicolon:
+
+~~~ss
+if score > 10 {
+    console.println("High score");
+} else {
+    console.println("Keep playing");
+}
+
+while score > 0 {
+    score = score - 1;
+}
+~~~
 
 ## Language basics
-- Typed-first declarations: `let int16 name = "Sebas"`.
-- Numeric types: `int8`, `int16`, `int32`, `int64`, `float32`, `float64`, and `double` (`double` is an alias for a 64-bit floating-point value).
-- Enums: `enum Direction { North, South, East, West }`, accessed with `Direction.North`.
-- Classes: define fields and methods with `class Player { let string name = "Player" fn damage(int32 amount) { this.health = this.health - amount } }`; instantiate with `let Player player = Player()` and access members with `player.name` or `player.damage(10)`.
-- Use typed-first declarations such as `let int16 age = 13` (the older `let age: int16 = 13` form is also accepted).
-- Variables: `let count: int32 = 10` (also accepts `let count int32 = 10`)
-- Types: `int8`, `int16`, `int32`, `int64`, `float32`, `float64`, `string`, `bool`
-- Functions: `fn add(a int32, b int32) -> int32 { return a + b }`
-- Conditions: `if condition { ... } else { ... }`
-- Loops: `while condition { ... }`
-- Output: `console.println(value)` and `console.print(value)`
-- Input: `console.input("Prompt: ")` reads a line and returns a string. Typed numeric variables convert valid numeric input automatically, for example `let age: int16 = console.input("Age: ")`. Invalid numeric input produces an SBT error.
-- Prefix check: `console.startswith(text, prefix)` returns `true` if `text` begins with `prefix`, otherwise `false`.
-- Comments: `// line` and `/* block */`
 
-## Creating programs and libraries
+- Types: int8, int16, int32, int64, float32, float64, double, string, bool, dict.
+- Variables: let int32 score = 10; or let score: int32 = 10;.
+- Functions: fn add(a int32, b int32) -> int32 { return a + b; }.
+- Private functions: pv fn helper() { ... }.
+- Public functions: pb fn api() { ... }.
+- Conditions: if condition { ... } else { ... }.
+- Loops: while condition { ... }.
+- Output: console.println(value); and console.print(value);.
+- Input: let string name = console.input("Name: ");
+- String prefix check: name.startswith("Al").
+- Comments: // line and /* block */.
 
-Run `ss new_program MyProgram` to create `MyProgram/main.ss`. To create a reusable library, run `ss new_program MyLibrary -libreria`; SBT creates `libs/MyLibrary.ss` with a starter `hello()` function. Include it in a source file with `--include --"MyLibrary!"`.
+## Tables / dictionaries
 
-## Libraries
-A source file can include another SBT file with:
-```ss
---include --"math!"
-```
-The loader checks the built-in standard library and then the project's `libs/` folder. For example, `--include --"tools!"` loads `libs/tools.ss`. Included files are loaded once.
+~~~ss
+let dict player = {
+    "name": "Alex",
+    "score": 10
+};
+player.score = 25;
+console.println(player.get("name"));
+console.println(player.score);
+console.println(player.has("name"));
+~~~
 
-## Compiler
-The compiler emits portable SBT bytecode (`.sbc`). The interpreter executes both source files and bytecode. This is a bytecode compiler, not a native machine-code compiler.
+Dictionaries support .get(), .set(), .remove(), .has(), .keys(), .values() and .size().
 
-## VS Code
-The Windows installer includes the `.vsix` and automatically installs it in Visual Studio Code when a supported VS Code installation is detected. If VS Code is not detected, install `softynscript-2.0.0.vsix` manually through **Extensions → ... → Install from VSIX**.
+## Enums
 
-## Build from source
-Requires Python 3.11+:
-```powershell
-py -m pip install -r requirements.txt
-py -m pip install -e .
-ss run examples/hello.ss
-```
-
-The Windows workflow builds `ss.exe`, packages the VS Code extension, and includes both in `SoftynScript-Setup.exe`.
-
-
-## Building a language with langkit
-
-SBT includes the `langkit` library for describing a new language. Add `--include --"langkit!"`, call `langkit.create(name, extension)`, then add keywords, types, operators and regex token rules with `langkit.keyword`, `langkit.type`, `langkit.operator` and `langkit.rule`. `langkit.tokenize(source)` tokenizes source text using the declared rules and returns JSON tokens. `langkit.build()` returns a JSON language specification and `langkit.save(path)` writes it to disk. The VS Code extension completes built-in and project libraries after `--include`, and suggests functions from included `.ss` libraries.
-
-## String prefix checks
-
-Use `console.startswith(text, prefix)` to check whether a string begins with a letter or a longer prefix. It returns a boolean, so it works directly in an `if` condition:
-
-```ss
-let command: string = "start"
-
-if console.startswith(command, "s") {
-    console.println("The command starts with S")
-} else {
-    console.println("The command does not start with S")
+~~~ss
+enum Direction {
+    NORTH: "north",
+    SOUTH: "south",
+    EAST: "east",
+    WEST: "west"
 }
-```
 
-The prefix can contain more than one character, for example `console.startswith(command, "sta")`.
+let Direction current = Direction.NORTH;
+console.println(current);
+~~~
 
+## Classes
 
-## Dictionaries
+~~~ss
+class Player {
+    let string name = "Player";
+    let int32 health = 100;
 
-Use `dict` to declare a dictionary. Keys can be strings, numbers or identifiers. Dictionaries support `.get()`, `.set()`, `.remove()`, `.has()`, `.keys()`, `.values()` and `.size()`.
+    fn damage(amount int32) {
+        this.health = this.health - amount;
+    }
+}
 
-```ss
-let dict player = {"name": "Alex", "score": 10}
-console.println(player.get("name"))
-player.set("score", 25)
-console.println(player.score)
-console.println(player.has("name"))
-console.println(player.keys())
-```
+let Player player = Player();
+player.damage(10);
+console.println(player.health);
+~~~
 
 ## Desktop applications
 
-`console.to_app.new()` creates a basic desktop window. Add a title, set its dimensions, add labels or buttons, and call `run()`.
+~~~ss
+let app = console.to_app.new();
+app.title("My first app");
+app.size(640, 480);
+app.label("Welcome to SoftynScript");
+app.button("Start");
+app.run();
+~~~
 
-```ss
-let app = console.to_app.new()
-app.title("My first app")
-app.size(640, 480)
-app.label("Welcome to SoftynScript")
-app.button("Close")
-app.run()
-```
+## 2D drawing window
 
-## 2D game window
+~~~ss
+let game = console.to_game.new();
+game.size(800, 600);
+game.background("#202020");
+game.rect(100, 100, 120, 80, "orange");
+game.circle(300, 180, 35, "cyan");
+game.text(400, 80, "My game", "white", 24);
+game.run();
+~~~
 
-`console.to_game.new()` creates a window with a drawing canvas and basic shapes.
+These desktop APIs use Python Tkinter. They provide a basic window and drawing canvas, not a full game engine.
 
-```ss
-let game = console.to_game.new()
-game.size(800, 600)
-game.background("#202020")
-game.rect(100, 100, 120, 80, "orange")
-game.circle(300, 180, 35, "cyan")
-game.text(400, 80, "My game", "white", 24)
-game.run()
-```
+## Desktop IDE
 
-These APIs use Python Tkinter, so Tkinter must be installed. This is a basic window and drawing API, not a complete game engine.
+The Windows installer includes SoftynScript IDE. It provides:
+
+- .ss source editor with syntax highlighting.
+- Autocomplete for keywords, types, built-ins, variables and known API members.
+- Open, save and create source files.
+- Run source code and view console output.
+- Check syntax and show diagnostics.
+- Compile source to .sbc.
+- Run existing .sbc bytecode.
+
+Open it from the Start Menu or run ss ide. Use Ctrl+Space for autocomplete and F5 to run the current file.
+
+## Compiler
+
+The compiler emits portable SBT bytecode (.sbc) in JSON format. The interpreter executes source files and bytecode. This is a bytecode compiler, not a native machine-code compiler.
+
+## VS Code
+
+The installer includes the SoftynScript .vsix extension with syntax highlighting, snippets and IntelliSense for local variables, functions, classes, enums, members and imported libraries.
+
+## Build from source
+
+Requires Python 3.11+:
+
+~~~powershell
+py -m pip install -e .
+ss ide
+ss run examples/hello.ss
+~~~
+
+The Windows GitHub Actions workflow builds ss.exe, ss-ide.exe, the VS Code extension and the Windows installer.
