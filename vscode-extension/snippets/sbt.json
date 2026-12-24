@@ -1,0 +1,158 @@
+{
+  "Program main": {
+    "prefix": [
+      "main",
+      "entry"
+    ],
+    "description": "SoftynScript program entry point",
+    "body": [
+      "fn main() {",
+      "\t$0",
+      "}",
+      "",
+      "main();"
+    ]
+  },
+  "Typed variable": {
+    "prefix": [
+      "let",
+      "var"
+    ],
+    "description": "Declare a typed variable using SoftynScript's typed-first syntax",
+    "body": "let ${1|int8,int16,int32,int64,float32,float64,double,string,bool|} ${2:name} = ${3:0};"
+  },
+  "String variable": {
+    "prefix": "strvar",
+    "description": "Declare a string variable",
+    "body": "let string ${1:name} = \"${2:text}\";"
+  },
+  "Function": {
+    "prefix": "fn",
+    "description": "Declare a typed function",
+    "body": [
+      "fn ${1:name}(${2:value int32}) -> ${3:int32} {",
+      "\treturn ${4:value};",
+      "}"
+    ]
+  },
+  "Void function": {
+    "prefix": "fnvoid",
+    "description": "Declare a function without return type",
+    "body": [
+      "fn ${1:name}() {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "If else": {
+    "prefix": "ifelse",
+    "description": "If/else block",
+    "body": [
+      "if ${1:condition} {",
+      "\t$2",
+      "} else {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "If": {
+    "prefix": "if",
+    "description": "If block",
+    "body": [
+      "if ${1:condition} {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "While": {
+    "prefix": "while",
+    "description": "While loop",
+    "body": [
+      "while ${1:condition} {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Print line": {
+    "prefix": [
+      "println",
+      "print"
+    ],
+    "description": "Print a value to the console",
+    "body": "console.println(${1:value});"
+  },
+  "Print without newline": {
+    "prefix": "printn",
+    "body": "console.print(${1:value});"
+  },
+  "Comment": {
+    "prefix": "comment",
+    "body": "// ${1:comment}"
+  },
+  "Block comment": {
+    "prefix": "blockcomment",
+    "body": [
+      "/*",
+      "\t${1:comment}",
+      "*/"
+    ]
+  },
+  "Square root": {
+    "prefix": "sqrt",
+    "body": "math.sqrt(${1:number});"
+  },
+  "Power": {
+    "prefix": "pow",
+    "body": "math.pow(${1:base}, ${2:exponent});"
+  },
+  "Boolean variable": {
+    "prefix": "boolvar",
+    "body": "let ${1:enabled}: bool = ${2|true,false|};"
+  },
+  "Float variable": {
+    "prefix": "floatvar",
+    "description": "Declare a double-precision variable",
+    "body": "let double ${1:value} = ${2:0.0};"
+  },
+  "Return": {
+    "prefix": "ret",
+    "body": "return ${1:value};"
+  },
+  "Comparison": {
+    "prefix": "cmp",
+    "body": "${1:left} ${2|==,!=,<,>,<=,>=|} ${3:right}"
+  },
+  "Class": {
+    "prefix": "class",
+    "description": "Declare a class with a field and method",
+    "body": [
+      "class ${1:Player} {",
+      "\tlet string name = \"Player\";",
+      "",
+      "\tfn describe() {",
+      "\t\tconsole.println(this.name);",
+      "\t}",
+      "}"
+    ]
+  },
+  "Enum": {
+    "prefix": "enum",
+    "description": "Declare an enumeration",
+    "body": [
+      "enum ${1:Direction} {",
+      "\t${2:North},",
+      "\t${3:South},",
+      "\t${4:East},",
+      "\t${5:West}",
+      "}"
+    ]
+  },
+  "Use library": {
+    "prefix": [
+      "use",
+      "import"
+    ],
+    "description": "Import a built-in or project library",
+    "body": "use \"${1:math}\";"
+  }
+}

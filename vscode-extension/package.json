@@ -1,0 +1,118 @@
+{
+  "name": "softynscript",
+  "displayName": "SoftynScript",
+  "description": "SoftynScript IntelliSense with live variable, function, class, enum, member and library completion.",
+  "version": "2.3.0",
+  "publisher": "sbtias",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Themes"
+  ],
+  "keywords": [
+    "softynscript",
+    "ss",
+    "language",
+    "programming"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sbtias/ss"
+  },
+  "bugs": {
+    "url": "https://github.com/Sbtias/ss/issues"
+  },
+  "homepage": "https://github.com/Sbtias/ss#readme",
+  "files": [
+    "extension.js",
+    "language-configuration.json",
+    "syntaxes/**",
+    "snippets/**",
+    "themes/**",
+    "README.md"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "softynscript",
+        "aliases": [
+          "SoftynScript",
+          "ss"
+        ],
+        "extensions": [
+          ".ss"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "softynscript",
+        "scopeName": "source.softynscript",
+        "path": "./syntaxes/sbt.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "softynscript",
+        "path": "./snippets/sbt.json"
+      }
+    ],
+    "themes": [
+      {
+        "label": "SoftynScript Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/sbt-dark-color-theme.json"
+      }
+    ],
+    "configuration": {
+      "title": "SoftynScript",
+      "properties": {
+        "softynscript.editor.insertSpaces": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use spaces for indentation in SoftynScript files."
+        },
+        "softynscript.editor.tabSize": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Indentation width for SoftynScript files."
+        },
+        "softynscript.completion.showBuiltins": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show SoftynScript built-in completions in the manual completion list."
+        }
+      }
+    },
+    "semanticTokenScopes": {
+      "function": [
+        "entity.name.function"
+      ],
+      "variable": [
+        "variable.other"
+      ],
+      "parameter": [
+        "variable.parameter"
+      ],
+      "namespace": [
+        "support.type"
+      ],
+      "class": [
+        "entity.name.type.class"
+      ],
+      "enum": [
+        "entity.name.type.enum"
+      ]
+    }
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:softynscript"
+  ]
+}
