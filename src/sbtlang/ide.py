@@ -88,6 +88,7 @@ class SoftynScriptIDE:
 
     def _build_editor(self):
         body = ttk.Panedwindow(self.root, orient="vertical")
+        self.body = body
         body.pack(fill="both", expand=True, padx=8, pady=(0, 6))
         editor_frame = ttk.Frame(body)
         self.editor = tk.Text(editor_frame, wrap="none", undo=True, font=("Consolas", 12),
@@ -118,8 +119,7 @@ class SoftynScriptIDE:
         self.output.tag_configure("error", foreground="#ff6b6b")
         self.output.tag_configure("success", foreground="#9bdc9b")
         self.output.tag_configure("info", foreground="#82aaff")
-        body = self.root.winfo_children()[1]
-        body.add(frame, weight=1)
+        self.body.add(frame, weight=1)
 
     def _build_status(self):
         self.status = tk.StringVar(value="Ready")
