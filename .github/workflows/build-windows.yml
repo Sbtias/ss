@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feature/sbt-language-v1]
+    branches: [feature/sbt-language-v1, feature/ss-use-semicolon-ide]
     tags: ["v*"]
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: SoftynScript-VSCode-Extension
-          path: vscode-extension/softynscript-2.2.0.vsix
+          path: vscode-extension/softynscript-2.3.0.vsix
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
